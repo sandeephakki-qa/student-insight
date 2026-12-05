@@ -86,8 +86,6 @@ npm run gen:sw                   # regenerate the service-worker precache list (
 npm run check:sw                 # fail if that list is stale
 npm run lint:i18n                # locale key parity + hardcoded-string lint
 npm run test:engine              # also: test:completeness, test:report-views
-npm run explore:validate          # Explore data files vs docs/explore/DATA_CONTRACT.md
-npm run test:explore              # Explore fetcher/filter/UI tests (see docs/explore/)
 ```
 
 After adding or removing any JS, CSS or `en.json` file: run `npm run gen:sw` and bump `CACHE_VERSION` in `sw.js`. New modules must be imported from `core/main.js`.

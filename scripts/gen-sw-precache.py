@@ -12,11 +12,6 @@ files += sorted(glob.glob('css/*.css'))
 files += sorted(f for d in ('core', 'ui', 'bal', 'dal') for f in glob.glob(d + '/**/*.js', recursive=True))
 files += sorted(glob.glob('i18n/en.json') + glob.glob('i18n/*/en.json'))
 files = [f.replace(os.sep, '/') for f in files if os.path.exists(f)]
-# Explore is lazy-loaded on first open (core/state-nav.js goStep('explore')): its code, CSS and strings are
-# cached at runtime by the fetch handler, so Insight-only users download nothing extra at install.
-# core/explore-tabs.js (tiny, imported by core/main.js) stays in the shell.
-LAZY_PREFIXES = ('ui/explore/', 'bal/explore/', 'dal/explore/', 'i18n/explore/', 'css/explore.css')
-files = [f for f in files if not f.startswith(LAZY_PREFIXES)]
 html = open('index.html', encoding='utf-8', errors='replace').read()
 cdn = sorted(set(re.findall(r'<script[^>]+src="(https://[^"]+)"', html)))
 sw = open('sw.js', encoding='utf-8', errors='surrogateescape').read()

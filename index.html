@@ -253,10 +253,6 @@
 </header>
 
 <nav data-i18n-aria-label="shell_aria_setup_steps" id="stepper" aria-label="Setup steps">
-  <div class="studin-tabs" role="tablist" aria-label="Main sections" data-i18n-aria-label="explore_tabs_aria">
-    <button type="button" class="studin-tab active" id="tab-insight" role="tab" aria-selected="true" aria-controls="main" tabindex="0" data-tab="insight" data-i18n="explore_tab_insight">Insight</button>
-    <button type="button" class="studin-tab" id="tab-explore" role="tab" aria-selected="false" aria-controls="panel-explore" tabindex="-1" data-tab="explore" data-i18n="explore_tab_explore">Explore</button>
-  </div>
   <div class="step-item active" data-step="home" role="button" tabindex="0" aria-current="step" data-action="goStep" data-arg="home"><div class="step-num" aria-hidden="true"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-00'/></svg></div><span data-i18n="shell_nav_home">Home</span></div>
   <span class="step-sep" aria-hidden="true">›</span>
   <div class="step-item locked" data-step="dashboard" role="button" tabindex="0" data-action="goStep" data-arg="dashboard" title="Run Analysis on Home first" data-i18n-title="val_run_analysis_first_title"><div class="step-num" aria-hidden="true"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-01'/></svg></div><span data-i18n="insights_nav_label">Insights</span></div>
@@ -358,7 +354,7 @@
         <div class="drop-zone-icon" style="font-size:20px;margin-bottom:4px" data-tip="Drop 2 or more files at once to auto-compare matching sections (up to 5)"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-08'/></svg><span id="home-dropzone-tip" class="sr-only">Drop 2 or more files at once to auto-compare matching sections (up to 5)</span></div>
         <div class="drop-zone-title" data-i18n="home_dropzone_label">Click to browse or drag &amp; drop your filled Excel file(s)</div>
         <div class="drop-zone-sub" data-i18n="home_dropzone_hint">.xlsx / .xls · drop 2+ to compare sections (max 5) · never leaves your browser</div>
-        <input type="file" id="home-import-input" accept=".xlsx,.xls" multiple style="display:none"/>
+        <input type="file" id="home-import-input" accept=".xlsx,.xls,.studinpack" multiple style="display:none"/>
       </div>
 
       <!-- IMPORT STATUS / FILE LIST — sit inside the card, directly under the
@@ -1344,18 +1340,6 @@
 <!-- FOOTER: StudInPro ticker runs directly here — no separate static
      footer line, no extra row. See ui/common/studinpro-ticker.js for the
      rotation/hover/click logic. -->
-<!-- First-visit chooser: Insight or Explore (core/explore-tabs.js shows/hides it) -->
-<div id="studin-welcome" class="studin-welcome" role="dialog" aria-modal="true" aria-labelledby="studin-welcome-title" hidden>
-  <div class="studin-welcome-card">
-    <h2 id="studin-welcome-title" data-i18n="explore_welcome_title">Where do you want to start?</h2>
-    <button type="button" class="studin-welcome-btn" data-choose="insight"><strong data-i18n="explore_welcome_insight">Insight</strong><span data-i18n="explore_welcome_insight_sub">Turn your class marks into rankings, gaps and reports.</span></button>
-    <button type="button" class="studin-welcome-btn" data-choose="explore"><strong data-i18n="explore_welcome_explore">Explore</strong><span data-i18n="explore_welcome_explore_sub">Education news, courses and the Career Bible.</span></button>
-  </div>
-</div>
-
-<!-- ════ PANEL: EXPLORE (lazy: filled by ui/explore/explore-ui.js on first open) ════ -->
-<div id="panel-explore" class="panel" role="tabpanel" aria-labelledby="tab-explore"></div>
-
 <footer id="footer">
   <div id="studinpro-ticker" role="button" tabindex="0" data-action="showStudInProForm" title="Student Insight Intelligence">
     <span id="studinpro-ticker-badge">StudInPro</span>

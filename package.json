@@ -26,15 +26,8 @@
     "check:sw": "python3 scripts/gen-sw-precache.py --check",
     "gen:sw": "python3 scripts/gen-sw-precache.py",
     "check:layers": "python3 scripts/check-layers.py",
-    "check:all": "npm run check:cycles && npm run check:layers && npm run check:sw && npm run lint:i18n && npm run test:engine && npm run test:completeness && npm run test:report-views && npm run test:smart-plan && npm run explore:validate && npm run test:explore",
-    "test:smart-plan": "node dev-tests/test-smart-plan-eligibility.mjs && node dev-tests/test-smart-plan-prompt.mjs && node dev-tests/test-smart-plan-parser.mjs && node dev-tests/test-smart-plan-v2.mjs",
-    "explore:fetch": "node scripts/explore/fetch-feeds.mjs",
-    "explore:validate": "node scripts/explore/validate.mjs",
-    "test:explore": "node dev-tests/test-explore-fetcher.mjs && node dev-tests/test-explore-logic.mjs && node dev-tests/test-explore-courses.mjs && node dev-tests/test-explore-ui.mjs",
-    "explore:check-links": "node scripts/explore/check-links.mjs",
-    "explore:update": "node scripts/explore/update.mjs",
-    "explore:discover": "node scripts/explore/discover-pib.mjs",
-    "explore:import": "node scripts/explore/import-inbox.mjs"
+    "check:all": "npm run check:cycles && npm run check:layers && npm run check:sw && npm run lint:i18n && npm run test:engine && npm run test:completeness && npm run test:report-views && npm run test:smart-plan",
+    "test:smart-plan": "node dev-tests/test-smart-plan-eligibility.mjs && node dev-tests/test-smart-plan-prompt.mjs && node dev-tests/test-smart-plan-parser.mjs && node dev-tests/test-smart-plan-v2.mjs"
   },
   "keywords": []
 }

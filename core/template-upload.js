@@ -1609,6 +1609,13 @@ const MAX_COMPARE_FILES=5;
 function handleHomeImportFiles(files){
   files=(files||[]).filter(Boolean);
   if(!files.length)return;
+  // Teacher Pack (issued by StudIn Pro): a single .studinpack file is opened by its own module. Excel files never reach it,
+  // and the module is only downloaded when such a file is chosen. Anything else clears a previously opened pack.
+  if(files.length===1&&/\.studinpack$/i.test(files[0].name)){
+    import('../ui/teacher-pack/pack-ui.js').then(m=>m.openPackFile(files[0],{importFile:handleHomeImport}));
+    return;
+  }
+  APP.teacherPack=null;document.getElementById("tp-bar")?.remove();
   APP._isSampleData=false; // FEEDBACK #9: any real upload clears the "you're viewing sample data" banner
   // v2.4: 2+ files at once now go through Compare Sections silently — no
   // "Compare Sections" click needed. Once every file has finished loading,

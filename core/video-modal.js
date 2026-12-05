@@ -197,7 +197,8 @@ const StudInVideos = (function () {
     });
 
     loadVideos().then(function () {
-      if (lsGet(LS_SEEN) !== "1") open();
+      // 2026-12-03 (owner request): the intro video no longer pops up by itself on a first visit. It opens only from the
+      // video icon in the right-hand panel (openVideo / the rail), so it never covers the page, Teacher Pack included.
       // Safety-net re-render — same fix class as vs-shell.js's own
       // initShell() comment ("boot call happens from an earlier <script>
       // tag..."), just the other direction: THIS file's <script> tag is
