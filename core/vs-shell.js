@@ -224,6 +224,30 @@ const getRecentFiles = port('getRecentFiles');
     }, true);
   }
 
+  // mobile: a tap on the page outside the open top/bottom sheet closes it, so
+  // nobody has to find the little toggle bar again. The tap only closes the
+  // sheet (it is swallowed), it does not also press whatever was under it.
+  function attachMobileOutsideClose(){
+    if(window.__shellOutsideClose) return;
+    window.__shellOutsideClose = true;
+    document.addEventListener("click", function(e){
+      if(!isMobileViewport()) return;
+      const st = getState();
+      const open = ["start","end"].filter(function(side){ return !st[side].collapsed; });
+      if(!open.length) return;
+      const t = e.target;
+      if(!t || !t.closest) return;
+      if(t.closest("#shell-panel-start, #shell-panel-end")) return;
+      if(t.closest('[role="dialog"], .modal, .tp-ov, dialog')) return;
+      e.preventDefault(); e.stopPropagation();
+      open.forEach(function(side){
+        st[side].collapsed = true;
+        syncPanelDOM(side);
+        applyWidth(side);
+      });
+    }, true);
+  }
+
   function initDivider(dividerId, side){
     const divider = document.getElementById(dividerId);
     if(!divider) return;
@@ -291,6 +315,7 @@ const getRecentFiles = port('getRecentFiles');
     initDivider("shell-divider-end", "end");
     attachMobileAutoClose("start");
     attachMobileAutoClose("end");
+    attachMobileOutsideClose();
     initMobileFirstVisitHint();
     initMobileSheetHeightVar();
     // Item 2 fix (ui-prompt-template.md §4.1): the rails weren't showing

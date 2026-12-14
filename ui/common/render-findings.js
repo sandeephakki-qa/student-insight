@@ -11,7 +11,7 @@ import { computeCohortClusters } from '../../bal/common/compute-stats.js';
 import { BUCKET_HELP_FLAG_TYPES, BUCKET_TOP_FLAG_TYPES, bucketIsHelp, bucketIsTop } from '../../bal/common/bucket-rules.js';
 
 
-import { buildStudentDetailHtml, renderBucketClassCharts, renderBucketStudentTrendChart, renderBucketSubjectDistChart } from './render-core.js';
+import { refreshDetailAcc, buildStudentDetailHtml, renderBucketClassCharts, renderBucketStudentTrendChart, renderBucketSubjectDistChart } from './render-core.js';
 
 
 import { srT } from '../../core/render-i18n.js';
@@ -238,6 +238,7 @@ function onBucketStudentPick(name){
   // renderIndividualReportAnswer by only initializing the chart when that
   // canvas actually exists.
   if($("#bucket-chart-student-trend").length) renderBucketStudentTrendChart("bucket-chart-student-trend",st);
+  refreshDetailAcc();
 }
 
 function renderSubjectPicker(){

@@ -493,6 +493,10 @@
     overflow-y:visible;
   }
   .shell-divider{display:none} /* no resizing on touch */
+  /* a soft dim behind an open sheet: it shows the rest of the page can be tapped to close it */
+  #app-shell-body:has(.shell-panel[data-collapsed="false"])::after{
+    content:"";position:fixed;inset:0;z-index:399;background:rgba(0,0,0,.22);pointer-events:none;
+  }
 
   .shell-panel{
     position:fixed;

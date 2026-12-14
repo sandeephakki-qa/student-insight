@@ -641,9 +641,13 @@ function buildStudentScoreTableHtml(st){
   return `<div class="tbl-wrap" style="margin-bottom:4px"><table class="data-table"><thead><tr><th>${esc(srT("th_test"))}</th>${subjects.map(s=>`<th>${esc(s)}</th>`).join("")}<th>${esc(srT("th_total"))}</th><th>${esc(srT("th_avg"))}</th><th>${esc(srT("th_absent"))}</th><th>${esc(srT("th_remark"))}</th></tr></thead><tbody>${testRows}${classAvgRow}</tbody></table></div><div style="font-size:11px;color:var(--c-text3);margin-bottom:16px">${esc(srT("detail_total_formula_note"))}</div>`;
 }
 // One Student: the page is summary first; the heavy tables sit in folds that open on tap.
-function foldStart(title){return `<details class="detail-fold"><summary>${esc(title)}</summary>`;}
+function foldStart(title,open){return `<details class="detail-fold"${open?" open":""}><summary>${esc(title)}</summary>`;}
 function foldEnd(){return "</details>";}
-function foldOpen(title,html){return html?foldStart(title)+html+foldEnd():"";}
+function foldOpen(title,html,open){return html?foldStart(title,open)+html+foldEnd():"";}
+// The folds of One Student behave as an accordion: one open at a time, the next one softly glows.
+function refreshDetailAcc(){document.querySelectorAll(".detail-acc").forEach(_foldGlow);}
+function _foldGlow(acc){const f=[...acc.querySelectorAll(":scope>details.detail-fold")];f.forEach(x=>x.classList.remove("detail-fold-next"));const oi=f.findIndex(x=>x.open);const next=oi<0?f[0]:f.slice(oi+1).find(x=>!x.open);if(next)next.classList.add("detail-fold-next");}
+if(typeof document!=="undefined"&&!window.__detailAcc){window.__detailAcc=1;document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.detail-fold"))return;const acc=d.parentElement;if(!acc||!acc.classList.contains("detail-acc"))return;if(d.open)acc.querySelectorAll(":scope>details.detail-fold[open]").forEach(o=>{if(o!==d)o.open=false;});_foldGlow(acc);if(d.open&&_bucketCharts.studentTrend&&d.querySelector("#bucket-chart-student-trend"))_bucketCharts.studentTrend.resize();},true);}
 function buildStudentDetailHtml(st){
   const a=st.analysis;
   const _sa=Object.entries(a.subjectAvgs||{}).sort((p,q)=>q[1]-p[1]);
@@ -668,19 +672,19 @@ function buildStudentDetailHtml(st){
   // score table.
   const validTestCount=(a.testAvgs||[]).filter(v=>v!==null&&v!==undefined).length;
   const hasTrend=validTestCount>=2;
-  const trendChartHtml=hasTrend?`<div class="chart-container" style="margin-top:14px;margin-bottom:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="card-title">${esc(srT("card_progress_trend"))}</div>
+  const trendChartHtml=hasTrend?`${foldStart(srT("card_progress_trend"))}<div class="chart-container" style="margin-top:6px;margin-bottom:10px">
+      <div style="display:flex;justify-content:flex-end;align-items:center">
         <button class="btn btn-secondary btn-sm" data-action="shareInsightAsImage" data-arg="${esc(st.id)}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-73'/></svg> ${esc(srT("hs_share_image"))}</button>
       </div>
       <canvas id="bucket-chart-student-trend"></canvas>
-    </div>`:"";
+    </div>${foldEnd()}`:"";
   return `<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:4px">${esc(st.name)}</h3><div style="font-size:12px;color:var(--c-text3);margin-bottom:16px">${idLine}</div>
 ${buildStudentKpiTopGridHtml(st)}
 ${nextLineHtml}
 ${buildStrengthsFloorHtml(st)}
 ${buildAttendanceInsightHtml(st)}
-${foldOpen(srT("detail_fold_scores"),buildStudentScoreTableHtml(st)+buildStudentHealthScoreHtml(st)+buildStudentKpiBottomGridHtml(st))}
+<div class="detail-acc">
+${foldOpen(srT("detail_fold_scores"),buildStudentScoreTableHtml(st)+buildStudentHealthScoreHtml(st)+buildStudentKpiBottomGridHtml(st),true)}
 ${trendChartHtml}
 ${foldOpen(srT("detail_fold_tests"),(typeof buildTestWiseHtml==="function"?buildTestWiseHtml(st,"all"):"")+buildSubjectTestBreakdownHtml(st))}
 ${foldStart(srT("detail_fold_alerts"))}
@@ -690,7 +694,7 @@ ${foldStart(srT("detail_fold_alerts"))}
 </div>
 ${a.explainedWarnings&&a.explainedWarnings.length?`<div style="margin-bottom:12px"><div style="font-weight:600;font-size:11px;margin-bottom:6px">⚠ ${esc(srT("detail_alerts_explanations"))}</div>${a.explainedWarnings.map(f=>`<div style="margin-bottom:5px;padding:6px 10px;border-radius:var(--r-sm);background:${f.color}18;border-left:3px solid ${f.color}"><div style="font-weight:700;font-size:11px;color:${f.color}">${f.label}</div><div style="font-size:11px;color:var(--c-text2);margin-top:2px">${(f.reason||'')+flagChapterSuffix(st,f.type)}</div></div>`).join('')}</div>`:st.flags.length?`<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:6px">${esc(srT("detail_flags_label"))}</div>${st.flags.map(f=>`<span class="badge" style="background:${f.color}22;color:${f.color};margin-right:6px">${f.label}</span>`).join("")}</div>`:""}
 ${!isIndividual&&a.subjectDeltas&&Object.keys(a.subjectDeltas).length?`<div class="card" style="padding:12px;margin-bottom:14px"><div class="card-title" style="margin-bottom:6px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-28'/></svg> vs. Class Average, by Subject</div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(a.subjectDeltas).map(([s,d])=>`<span class="badge" style="background:${d>=0?'var(--c-success)':'var(--c-danger)'}18;color:${d>=0?'var(--c-success)':'var(--c-danger)'}" title="${esc(s)}: ${d>=0?'above':'below'} the class average by ${Math.abs(d)} points">${esc(s)} ${d>=0?"+":""}${d}</span>`).join("")}</div></div>`:""}
-${foldEnd()}
+${foldEnd()}</div>
 ${/* STUDIN-PRO: "At School" narrative card commented out per request.
    Original call preserved below for easy restore; narrativeCard() and
    saveNarrativeField() are left untouched since other fields still use them.
@@ -705,6 +709,7 @@ function openStudentModal(id){
   // renderIndividualReportAnswer by only initializing the chart when that
   // canvas actually exists.
   if($("#bucket-chart-student-trend").length) renderBucketStudentTrendChart("bucket-chart-student-trend",st);
+  refreshDetailAcc();
   gsapModalEntrance();
   _modalLastFocus=document.activeElement;
   setTimeout(()=>{const f=document.querySelector('#modal-overlay.open .modal-close');if(f)f.focus();},0);
@@ -1081,7 +1086,7 @@ function dbTabKeyNav(e,el){
 
 
 // --- ES module exports (added for module-system conversion, HANDOVER #4) ---
-export { _bucketCharts, _charts, _modalFocusTrap, _modalLastFocus, bucketHeatmapHtml, buildSparkPath, buildStudentDetailHtml, buildStudentHealthScoreHtml, buildStudentKpiBottomGridHtml, buildStudentKpiStripHtml, buildStudentKpiTopGridHtml, buildStudentScoreTableHtml, closeModal, confirmModal, configureChartDefaults, dbTabKeyNav, destroyBucketCharts, destroyCharts, downloadUpdatedSheet, filterStudents, getFilteredStudents, getScopedStudents, gsapModalEntrance, narrativeCard, openStudentModal, populateIndividualSwitcher, remarkCardsHtml, remarkToneBadgeHtml, renderBucketClassCharts, renderBucketStudentTrendChart, renderBucketSubjectDistChart, renderCharts, renderClassInsights, renderDashboard, renderFlagsTable, renderHeatmap, renderKPIs, renderStudentCards, resolveConfirmModal, renderSubjectCorrelation, renderWellbeingPanel, runSampleFile, saveNarrativeField, saveRemarkField, selectIndividualStudent, setFilter, showRemarksDirtyBanner, showSampleFiles, sortStudents, updateExportGate, updateRemarkCharCount };
+export { refreshDetailAcc, _bucketCharts, _charts, _modalFocusTrap, _modalLastFocus, bucketHeatmapHtml, buildSparkPath, buildStudentDetailHtml, buildStudentHealthScoreHtml, buildStudentKpiBottomGridHtml, buildStudentKpiStripHtml, buildStudentKpiTopGridHtml, buildStudentScoreTableHtml, closeModal, confirmModal, configureChartDefaults, dbTabKeyNav, destroyBucketCharts, destroyCharts, downloadUpdatedSheet, filterStudents, getFilteredStudents, getScopedStudents, gsapModalEntrance, narrativeCard, openStudentModal, populateIndividualSwitcher, remarkCardsHtml, remarkToneBadgeHtml, renderBucketClassCharts, renderBucketStudentTrendChart, renderBucketSubjectDistChart, renderCharts, renderClassInsights, renderDashboard, renderFlagsTable, renderHeatmap, renderKPIs, renderStudentCards, resolveConfirmModal, renderSubjectCorrelation, renderWellbeingPanel, runSampleFile, saveNarrativeField, saveRemarkField, selectIndividualStudent, setFilter, showRemarksDirtyBanner, showSampleFiles, sortStudents, updateExportGate, updateRemarkCharCount };
 
 // Legacy-global compatibility shim: modules don't leak top-level
 // declarations onto window the way classic scripts did. The handful of

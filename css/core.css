@@ -976,3 +976,9 @@ body.explore-active .studin-tabs{border-right:0}
 .sq-chips .chat-suggestion-chip{text-align:left;white-space:normal}
 .sq-more{margin-top:8px}.sq-more>summary{cursor:pointer;font-size:13px;color:var(--c-primary);font-weight:600}
 .sq-more .sq-chips{margin-top:6px}
+
+/* One Student accordion: one fold open at a time; the next fold glows softly to lead the way */
+.detail-fold-next{border-color:var(--c-primary);animation:detailGlow 2.6s ease-in-out infinite}
+@keyframes detailGlow{0%,100%{box-shadow:0 0 0 0 rgba(46,125,100,0)}50%{box-shadow:0 0 12px 2px rgba(46,125,100,.38)}}
+@supports (color:color-mix(in srgb,red,blue)){@keyframes detailGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c-primary) 0%,transparent)}50%{box-shadow:0 0 12px 2px color-mix(in srgb,var(--c-primary) 38%,transparent)}}}
+@media (prefers-reduced-motion:reduce){.detail-fold-next{animation:none;box-shadow:0 0 0 2px var(--c-primary)}}

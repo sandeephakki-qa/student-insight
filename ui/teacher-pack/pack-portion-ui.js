@@ -24,15 +24,15 @@ export function portionHtml(tp, sec) {
     if (!chs.length) body += `<div class="tp-empty">${esc(srT('tp_po_none'))}</div>`;
     else body += `<div class="tp-asum" role="status">${esc(srT('tp_po_count', { n: on.size, m: chs.length }))}</div>
       <div class="tp-act tp-aacts"><button class="tp-btn" data-tp="po-all">${esc(srT('tp_po_all'))}</button><button class="tp-btn" data-tp="po-none">${esc(srT('tp_po_clear'))}</button></div>
-      ${chs.map(c => `<button type="button" class="tp-chap" data-tp="po-chap" data-id="${c.id}" aria-pressed="${on.has(c.id)}"><span class="tp-box" aria-hidden="true">${on.has(c.id) ? '✓' : ''}</span><span><b>${esc(c.no)}.</b> ${esc(c.name)}</span></button>`).join('')}`;
+      ${chs.map(c => `<button type="button" class="tp-chap" data-tp="po-chap" data-id="${c.id}" aria-pressed="${on.has(c.id)}"><span class="tp-chk" aria-hidden="true">${on.has(c.id) ? '✓' : ''}</span><span><b>${esc(c.no)}.</b> ${esc(c.name)}</span></button>`).join('')}`;
   }
   return `<div class="card tp-po"><h3>${esc(srT('tp_portion_title'))} · ${esc(sec.class)}${sec.section ? ' ' + esc(sec.section) : ''}</h3>${klass}${body}</div>`;
 }
 
 export const PO_CSS = `
   .tp-chap{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 4px;background:none;border:0;border-bottom:1px solid var(--c-border,#e0e0e0);text-align:left;font-size:16px;color:var(--c-text,#1d1d1f);cursor:pointer;touch-action:manipulation}
-  .tp-box{flex:0 0 28px;height:28px;border-radius:8px;border:2px solid var(--c-border-strong,#d2d2d7);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
-  .tp-chap[aria-pressed=true] .tp-box{background:var(--c-success,#1c7c4a);border-color:var(--c-success,#1c7c4a)}
+  .tp-chk{flex:0 0 28px;height:28px;border-radius:8px;border:2px solid var(--c-border-strong,#d2d2d7);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+  .tp-chap[aria-pressed=true] .tp-chk{background:var(--c-success,#1c7c4a);border-color:var(--c-success,#1c7c4a)}
   .tp-po .tp-pills{margin:6px 0}body.tp-demo [data-tp=po-chap],body.tp-demo [data-tp=po-all],body.tp-demo [data-tp=po-none]{cursor:default}`;
 
 /** Routes one tap. Returns true when the key was a portion key. */
