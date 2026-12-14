@@ -98,7 +98,7 @@ const StudInVideos = (function () {
         + '</div>'
         + '<div class="si-videos-stage-meta">'
         +   '<span class="si-videos-stage-title">' + esc(v.title || "") + '</span>'
-        +   '<a class="si-videos-stage-yt-link" href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">Watch on YouTube \u2197</a>'
+        +   '<a class="si-videos-stage-yt-link" href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">' + esc(_t('hs_watch_youtube','Watch on YouTube')) + ' \u2197</a>'
         + '</div>';
     }
     const strip = el("si-videos-strip");
@@ -175,7 +175,7 @@ const StudInVideos = (function () {
     return '<div class="si-videos-panel">'
       +   '<div class="si-videos-topbar">'
       +     '<span class="si-videos-title" id="si-videos-title" data-i18n="video_modal_title">' + _t('video_modal_title', 'Watch StudIn in action') + '</span>'
-      +     '<button class="si-videos-close" id="si-videos-close" aria-label="Close">\u2715</button>'
+      +     '<button class="si-videos-close" id="si-videos-close" aria-label="' + esc(_t('hs_close','Close')) + '">\u2715</button>'
       +   '</div>'
       +   '<div class="si-videos-stage" id="si-videos-stage">' + stageEmptyHtml() + '</div>'
       +   '<div class="si-videos-strip" id="si-videos-strip"></div>'

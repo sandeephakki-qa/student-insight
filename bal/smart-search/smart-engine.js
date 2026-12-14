@@ -116,7 +116,7 @@ const SmartEngineLocalProvider = (function(){
 
   function answerWeakestSubject(){
     const sw = (APP.classStats||{}).subjectWeakness||[];
-    if(!sw.length) return {ok:false,text:"No subject data available yet."};
+    if(!sw.length) return {ok:false,text:srT("smart_no_subject_data")};
     const top = sw[0];
     const broad = top.pctBelow>=50;
     const note = broad
@@ -130,7 +130,7 @@ const SmartEngineLocalProvider = (function(){
 
   function answerStrongestSubject(){
     const sw = (APP.classStats||{}).subjectWeakness||[];
-    if(!sw.length) return {ok:false,text:"No subject data available yet."};
+    if(!sw.length) return {ok:false,text:srT("smart_no_subject_data")};
     const bottom = sw[sw.length-1];
     const text = fmt(findQuestion("strongest_subject").answerTemplate, {
       bottomSubject: bottom.subject, bottomAvg: bottom.avgClass, bottomPctBelow: bottom.pctBelow
@@ -284,7 +284,7 @@ const SmartEngineLocalProvider = (function(){
     const q = findQuestion("subject_deltas");
     const deltas = student.analysis.subjectDeltas||{};
     const parts = Object.entries(deltas).map(([subj,d])=> `${subj} (${d>=0?"+":""}${d})`);
-    if(!parts.length) return {ok:false, text:"No subject comparison data available yet."};
+    if(!parts.length) return {ok:false, text:srT("smart_no_subject_compare_data")};
     const text = fmt(q.answerTemplate, {deltaSummary: parts.join(", ")});
     return {ok:true, text};
   }
@@ -321,7 +321,7 @@ const SmartEngineLocalProvider = (function(){
     const handler = HANDLERS[questionId];
     if(!handler) return {ok:false, text:srT("smart_question_not_available")};
     if(["rank_gap","trend","predicted_next","consistency","weakest_subject_student","wellbeing","health_score","subject_deltas","rank_movement_student"].includes(questionId) && !context.student){
-      return {ok:false, text:"Select a student first."};
+      return {ok:false, text:srT("smart_select_student_first")};
     }
     try{
       const result = handler(context);

@@ -1,3 +1,16 @@
+# THE SIMPLE WAY (use this; everything below is optional)
+
+Updating the news takes one minute, with no GitHub Actions and no Safari saving:
+1. Open the official page in your browser (PIB, UGC, NTA...). Copy the headline and the link.
+2. In the terminal in the project folder: `npm run news`
+3. Paste one line per item, `Headline | link`, press Enter on an empty line, answer language and state, answer `y` to publish.
+4. Wait a minute, reload the site twice. Done.
+
+First time only: `npm run news -- --clear-placeholders` removes the sample "Placeholder" items.
+Only sites in `data/explore/sources.json` marked `"type": "curated"` are accepted. If a site is refused, add it there (copy the `pib-manual` entry, change the name and `domains`).
+
+---
+
 # RUNBOOK: Explore
 
 Paths are in the QA repo. "Run workflow" = GitHub → Actions → pick workflow → Run workflow.

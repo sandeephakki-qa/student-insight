@@ -1,4 +1,6 @@
 import { buildTestWiseHtml, buildSubjectTestBreakdownHtml } from './test-wise.js';
+import { buildStrengthsFloorHtml } from './strengths-floor-ui.js';
+import { buildAttendanceInsightHtml } from './attendance-insight-ui.js';
 import { esc, toast } from '../../core/dom-helpers.js';
 
 
@@ -266,6 +268,15 @@ function renderStudentCards(){
   const isIndividual=APP.setup.mode==="individual";
   const filtered=getFilteredStudents();
   if(!filtered.length){$("#student-grid").html(`<div style='color:var(--c-text3);padding:20px'>${esc(srT("val_no_students_match_filter"))}</div>`);return;}
+  const _vb=document.querySelectorAll('[data-action="sortStudents"][data-arg^="view-"]');_vb.forEach(b=>b.classList.toggle("active",b.getAttribute("data-arg")==="view-"+(APP.studentView==="list"?"list":"tiles")));
+  if(APP.studentView==="list"&&!isIndividual){
+    // List view: every student in the current order, one row each (rank, name, average, trend, best subject). Same filter and sort as the tiles; nothing is dropped.
+    const trendLabel={improving:srT("trend_improving_up"),declining:srT("trend_declining_down"),stable:srT("trend_stable_flat")};
+    const rowsHtml=filtered.map(st=>{const a=st.analysis||{};const best=Object.entries(a.subjectAvgs||{}).sort((p,q)=>q[1]-p[1])[0];
+      return `<tr><td>#${esc(String(a.rank||"-"))}</td><td>${esc(st.name)}</td><td>${esc(String(a.overallAvg))}%</td><td>${esc(trendLabel[a.trend]||a.trend||"-")}</td><td>${best?esc(best[0]):"-"}</td></tr>`;}).join("");
+    $("#student-grid").html(`<div class="tbl-wrap" style="grid-column:1/-1"><table class="tbl student-list-tbl"><thead><tr><th>${esc(srT("list_col_rank"))}</th><th>${esc(srT("list_col_name"))}</th><th>${esc(srT("list_col_avg"))}</th><th>${esc(srT("list_col_trend"))}</th><th>${esc(srT("list_col_best"))}</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`);
+    return;
+  }
   $("#student-grid").html(filtered.map(st=>{
     const a=st.analysis,color=a.overallAvg>=85?"var(--c-success)":a.overallAvg>=60?"var(--c-primary)":a.overallAvg>=APP.setup.passThreshold?"var(--c-warn)":"var(--c-danger)";
     const sparkData=a.testAvgs.filter(v=>v!==null);const sparkSvg=buildSparkPath(sparkData);
@@ -499,7 +510,7 @@ function renderSubjectCorrelation(){
     const strength=Math.abs(p.r)>=0.7?"strongly":Math.abs(p.r)>=0.4?"moderately":"weakly";
     const direction=p.r>=0?"together":"in opposite directions";
     return `<div style="font-size:12px;padding:4px 0">${esc(p.a)} and ${esc(p.b)} move <b>${strength} ${direction}</b> (r = ${p.r>=0?"+":""}${p.r.toFixed(2)})</div>`;
-  }).join("")||"<div style='font-size:12px;color:var(--c-text3)'>No pairs with a computable correlation (a subject with identical marks across every student can't be correlated).</div>";
+  }).join("")||"<div style='font-size:12px;color:var(--c-text3)'>"+srT("dash_no_corr_pairs")+"</div>";
   el.html(`<div style="overflow-x:auto"><table class="data-table" style="width:auto"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
     <div style="margin-top:12px">${top}</div>
     <div style="font-size:11px;color:var(--c-text3);margin-top:8px">Based on ${sc.n} students. Correlation only — a strong link between two subjects doesn't mean one causes the other, just that students who do well in one tend to do well (or poorly) in the other too.</div>`);
@@ -534,7 +545,7 @@ function getFilteredStudents(){
 }
 function filterStudents(){renderStudentCards();renderHeatmap();}
 function setFilter(f,el){APP.filter=f;$(".filter-btn").removeClass("active");$(el).addClass("active");filterStudents();}
-function sortStudents(s){APP.sort=s;renderStudentCards();}
+function sortStudents(s){if(s==="view-list"||s==="view-tiles"){APP.studentView=s==="view-list"?"list":"tiles";}else APP.sort=s;renderStudentCards();}
 
 /* ════ STUDENT MODAL ════
    Delegated on #student-grid (stable container, survives re-renders)
@@ -629,8 +640,14 @@ function buildStudentScoreTableHtml(st){
   })():"";
   return `<div class="tbl-wrap" style="margin-bottom:4px"><table class="data-table"><thead><tr><th>${esc(srT("th_test"))}</th>${subjects.map(s=>`<th>${esc(s)}</th>`).join("")}<th>${esc(srT("th_total"))}</th><th>${esc(srT("th_avg"))}</th><th>${esc(srT("th_absent"))}</th><th>${esc(srT("th_remark"))}</th></tr></thead><tbody>${testRows}${classAvgRow}</tbody></table></div><div style="font-size:11px;color:var(--c-text3);margin-bottom:16px">${esc(srT("detail_total_formula_note"))}</div>`;
 }
+// One Student: the page is summary first; the heavy tables sit in folds that open on tap.
+function foldStart(title){return `<details class="detail-fold"><summary>${esc(title)}</summary>`;}
+function foldEnd(){return "</details>";}
+function foldOpen(title,html){return html?foldStart(title)+html+foldEnd():"";}
 function buildStudentDetailHtml(st){
   const a=st.analysis;
+  const _sa=Object.entries(a.subjectAvgs||{}).sort((p,q)=>q[1]-p[1]);
+  const nextLineHtml=_sa.length>=2?`<div class="detail-next"><b>${esc(srT("detail_next_title"))}.</b> ${esc(srT("detail_next_line",{best:_sa[0][0],bestAvg:Math.round(_sa[0][1]),weak:_sa[_sa.length-1][0],weakAvg:Math.round(_sa[_sa.length-1][1])}))}</div>`:"";
   const isIndividual=APP.setup.mode==="individual";
   // Percentile is a ranking, not a percentage score — clarified inline
   // right where a parent actually reads it. Below 12 students a percentile
@@ -654,24 +671,26 @@ function buildStudentDetailHtml(st){
   const trendChartHtml=hasTrend?`<div class="chart-container" style="margin-top:14px;margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div class="card-title">${esc(srT("card_progress_trend"))}</div>
-        <button class="btn btn-secondary btn-sm" data-action="shareInsightAsImage" data-arg="${esc(st.id)}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-73'/></svg> Share as Image</button>
+        <button class="btn btn-secondary btn-sm" data-action="shareInsightAsImage" data-arg="${esc(st.id)}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-73'/></svg> ${esc(srT("hs_share_image"))}</button>
       </div>
       <canvas id="bucket-chart-student-trend"></canvas>
     </div>`:"";
   return `<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:4px">${esc(st.name)}</h3><div style="font-size:12px;color:var(--c-text3);margin-bottom:16px">${idLine}</div>
 ${buildStudentKpiTopGridHtml(st)}
-${buildStudentScoreTableHtml(st)}
-${buildStudentHealthScoreHtml(st)}
-${buildStudentKpiBottomGridHtml(st)}
-${buildTestWiseHtml(st,"all")}
-${buildSubjectTestBreakdownHtml(st)}
+${nextLineHtml}
+${buildStrengthsFloorHtml(st)}
+${buildAttendanceInsightHtml(st)}
+${foldOpen(srT("detail_fold_scores"),buildStudentScoreTableHtml(st)+buildStudentHealthScoreHtml(st)+buildStudentKpiBottomGridHtml(st))}
 ${trendChartHtml}
+${foldOpen(srT("detail_fold_tests"),(typeof buildTestWiseHtml==="function"?buildTestWiseHtml(st,"all"):"")+buildSubjectTestBreakdownHtml(st))}
+${foldStart(srT("detail_fold_alerts"))}
 <div class="grid-4" style="margin-bottom:14px">
   <div class="kpi-card"><div class="kpi-label">${esc(srT("kpi_best_test"))}</div><div class="kpi-val" style="font-size:14px">${a.bestTest?esc(a.bestTest.name)+" ("+a.bestTest.pct+"%)":"—"}</div></div>
   <div class="kpi-card"><div class="kpi-label">${esc(srT("kpi_weakest_test"))}</div><div class="kpi-val" style="font-size:14px">${a.worstTest?esc(a.worstTest.name)+" ("+a.worstTest.pct+"%)":"—"}</div></div>
 </div>
 ${a.explainedWarnings&&a.explainedWarnings.length?`<div style="margin-bottom:12px"><div style="font-weight:600;font-size:11px;margin-bottom:6px">⚠ ${esc(srT("detail_alerts_explanations"))}</div>${a.explainedWarnings.map(f=>`<div style="margin-bottom:5px;padding:6px 10px;border-radius:var(--r-sm);background:${f.color}18;border-left:3px solid ${f.color}"><div style="font-weight:700;font-size:11px;color:${f.color}">${f.label}</div><div style="font-size:11px;color:var(--c-text2);margin-top:2px">${(f.reason||'')+flagChapterSuffix(st,f.type)}</div></div>`).join('')}</div>`:st.flags.length?`<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:6px">${esc(srT("detail_flags_label"))}</div>${st.flags.map(f=>`<span class="badge" style="background:${f.color}22;color:${f.color};margin-right:6px">${f.label}</span>`).join("")}</div>`:""}
 ${!isIndividual&&a.subjectDeltas&&Object.keys(a.subjectDeltas).length?`<div class="card" style="padding:12px;margin-bottom:14px"><div class="card-title" style="margin-bottom:6px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-28'/></svg> vs. Class Average, by Subject</div><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.entries(a.subjectDeltas).map(([s,d])=>`<span class="badge" style="background:${d>=0?'var(--c-success)':'var(--c-danger)'}18;color:${d>=0?'var(--c-success)':'var(--c-danger)'}" title="${esc(s)}: ${d>=0?'above':'below'} the class average by ${Math.abs(d)} points">${esc(s)} ${d>=0?"+":""}${d}</span>`).join("")}</div></div>`:""}
+${foldEnd()}
 ${/* STUDIN-PRO: "At School" narrative card commented out per request.
    Original call preserved below for easy restore; narrativeCard() and
    saveNarrativeField() are left untouched since other fields still use them.
@@ -733,7 +752,7 @@ function remarkToneBadgeHtml(tone){
 function remarkCardsHtml(st){
   const tests=(APP.setup&&APP.setup.tests)||[];
   if(!tests.length)return "";
-  return `<div class="card" style="padding:12px"><div class="card-title" style="margin-bottom:8px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-76'/></svg> Teacher Remarks <span style="font-weight:400;color:var(--c-text3);font-size:11px">(editable — download the updated sheet to keep changes)</span></div><div style="display:flex;flex-direction:column;gap:10px">${tests.map(t=>{
+  return `<div class="card" style="padding:12px"><div class="card-title" style="margin-bottom:8px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-76'/></svg> ${esc(srT("hs_teacher_remarks"))} <span style="font-weight:400;color:var(--c-text3);font-size:11px">${esc(srT("hs_remarks_editable"))}</span></div><div style="display:flex;flex-direction:column;gap:10px">${tests.map(t=>{
     const remark=(st.testData[t.name]||{}).remark||"";
     const remarkTone=(st.testData[t.name]||{}).remarkTone;
     const remarkId="remark-"+esc(st.id)+"-"+esc(t.name).replace(/[^\w]/g,"_");
@@ -778,7 +797,7 @@ function saveRemarkField(id,testName,btnEl){
 function showRemarksDirtyBanner(){
   if($("#remarks-dirty-banner").length)return; // already showing
   const banner=$(`<div id="remarks-dirty-banner" style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:1200;padding:10px 16px;background:#e6f7ee;border:1px solid #1a7a4c33;border-radius:var(--r-sm);font-size:12.5px;color:#1a7a4c;box-shadow:0 4px 18px rgba(0,0,0,.15);display:flex;align-items:center;gap:10px">
-    <span>Remarks updated — download a fresh copy to keep them.</span>
+    <span>${esc(srT("hs_remarks_updated"))}</span>
     <button class="btn btn-success btn-sm" style="padding:4px 12px;font-size:12px" data-action="downloadUpdatedSheet">${esc(srT("btn_download_updated_sheet"))}</button>
   </div>`);
   $("body").append(banner);
@@ -859,7 +878,7 @@ function downloadUpdatedSheet(){
   const fname=(APP.setup.instName||"sheet")+"_remarks_"+tag+".xlsx";
   XLSX.writeFile(wb,fname);
   if(skippedSheets.length){
-    toast(`Downloaded — the original workbook was preserved unchanged, but remarks couldn't be updated in: ${skippedSheets.map(esc).join(", ")} (tab not found, or missing a Student ID/Remark column).`,"warn");
+    toast(srT("hs_remarks_skipped",{sheets:skippedSheets.map(esc).join(", ")}),"warn");
   } else {
     toast(srT("toast_updated_sheet_downloaded",{fname:fname}),"success");
   }
@@ -896,11 +915,12 @@ function showSampleFiles(){
     {name:"Sample 8 — International Masters College.xlsx",file:"Sample_08_For_International_Masters_College.xlsx",desc:srT("sample_3_desc"),mode:"Institution"},
     {name:"Sample 9 — UPSC/IAS Coaching.xlsx",file:"Sample_09_For_UPSC_IAS_Coaching.xlsx",desc:srT("sample_1_desc"),mode:"Institution"},
     {name:"Sample 10 — Parent, One Child (Individual Mode).xlsx",file:"Sample_10_For_Individual_School_Going_Child.xlsx",desc:srT("sample_5_desc"),mode:"Individual"},
-    {name:"Sample 11 — School with Scholarship Eligibility Data.xlsx",file:"Sample_11_For_School_Scholarship_Eligibility.xlsx",desc:srT("sample_16_desc"),mode:"Institution"}
+    {name:"Sample 11 — School with Scholarship Eligibility Data.xlsx",file:"Sample_11_For_School_Scholarship_Eligibility.xlsx",desc:srT("sample_16_desc"),mode:"Institution"},
+    {name:"Sample 12 — Teacher Pack from StudIn Pro (Meena Krishnan).studinpack",file:"Demo_Teacher_Pack_Meena_Krishnan.studinpack",desc:srT("sample_pro_pack_desc"),mode:"Pro"}
   ];
-  const badge={Institution:{bg:"#eafaf1",fg:"#1e8a5f"},Individual:{bg:"#e8edfb",fg:"var(--c-primary)"},Compare:{bg:"#fdf1e3",fg:"#b5690a"},Scale:{bg:"#f1ecf9",fg:"#7b5ea7"},Continuity:{bg:"#e6f7f5",fg:"#0f7a6e"}};
+  const badge={Institution:{bg:"#eafaf1",fg:"#1e8a5f"},Individual:{bg:"#e8edfb",fg:"var(--c-primary)"},Compare:{bg:"#fdf1e3",fg:"#b5690a"},Scale:{bg:"#f1ecf9",fg:"#7b5ea7"},Continuity:{bg:"#e6f7f5",fg:"#0f7a6e"},Pro:{bg:"#fff4d6",fg:"#8a5a00"}};
   const compareFiles=files.filter(f=>f.mode==="Compare").map(f=>f.file);
-  const rows=files.map(f=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--c-border);border-radius:var(--r-sm);margin-bottom:10px"><div><div style="font-weight:700;font-size:13px">${esc(f.name)} <span style="font-weight:600;font-size:11px;padding:1px 7px;border-radius:9px;background:${badge[f.mode].bg};color:${badge[f.mode].fg}">${f.mode==="Compare"?"<svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-14'/></svg> "+esc(srT("badge_compare_set")):esc(srT("val_mode_"+f.mode.toLowerCase()))}</span></div><div style="font-size:11.5px;color:var(--c-text3);margin-top:2px">${esc(f.desc)}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="btn btn-primary btn-sm" data-action="runSampleFile" data-arg="${f.file}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-09'/></svg> ${esc(srT("btn_try_now"))}</button><a class="btn btn-secondary btn-sm" href="${base}${f.file}" download title="${esc(srT("title_download_to_device"))}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-22'/></svg></a></div></div>`).join("");
+  const rows=files.map(f=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--c-border);border-radius:var(--r-sm);margin-bottom:10px"><div><div style="font-weight:700;font-size:13px">${esc(f.name)} <span style="font-weight:600;font-size:11px;padding:1px 7px;border-radius:9px;background:${badge[f.mode].bg};color:${badge[f.mode].fg}">${f.mode==="Compare"?"<svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-14'/></svg> "+esc(srT("badge_compare_set")):esc(srT("val_mode_"+f.mode.toLowerCase()))}</span></div><div style="font-size:11.5px;color:var(--c-text3);margin-top:2px">${esc(f.desc)}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button type="button" class="btn btn-primary btn-sm" data-action="runSampleFile" data-arg="${f.file}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-09'/></svg> ${esc(srT("btn_try_now"))}</button>${f.mode==="Pro"?"":`<a class="btn btn-secondary btn-sm" href="${base}${f.file}" download title="${esc(srT("title_download_to_device"))}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-22'/></svg></a>`}</div></div>`).join("");
   const compareFilesArgLiteral="["+compareFiles.map(f=>"'"+f+"'").join(",")+"]";
   const compareCta=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px dashed var(--c-primary);border-radius:var(--r-sm);margin:-2px 0 14px;background:var(--c-primary-soft)"><div style="font-size:12.5px;color:var(--c-primary)"><strong>${esc(srT("compare_demo_want_full"))}</strong> ${esc(srT("compare_demo_run_together"))}</div><button type="button" class="btn btn-primary btn-sm" style="flex-shrink:0" data-action="runSampleFileCompareDemo" data-arg="${compareFiles.join(',')}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-09'/></svg> ${esc(srT("btn_try_all_3"))}</button></div>`;
   $("#modal-content").html(`<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:4px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-04'/></svg> ${esc(srT("modal_sample_files_title"))}</h3><div style="font-size:12px;color:var(--c-text3);margin-bottom:16px">${esc(srT("modal_sample_files_desc"))}</div>${rows}${compareCta}`);
@@ -949,9 +969,14 @@ async function runSampleFileNow(fileNames){
       const res=await fetch(base+fn);
       if(!res.ok)throw new Error("Couldn't fetch "+fn+" (server said "+res.status+")");
       const blob=await res.blob();
-      return new File([blob],fn,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+      return new File([blob],fn,{type:/\.studinpack$/i.test(fn)?"application/octet-stream":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
     }));
     statusEl.style.display="none";statusEl.innerHTML="";
+    if(/\.studinpack$/i.test(files[0].name)){ // the Pro demo pack: opens view-only after its own password popup
+      const m=await import("../teacher-pack/pack-ui.js");
+      m.openPackFile(files[0],{importFile:handleHomeImport,demo:true});
+      return;
+    }
     handleHomeImportFiles(files);
     APP._isSampleData=true; // set AFTER — handleHomeImportFiles() itself resets this to false for real uploads
   }catch(err){

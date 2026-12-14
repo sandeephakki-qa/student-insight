@@ -202,7 +202,7 @@ function parseStudents(){
       // resolve here identically, since row[h] is only ever set when the
       // header existed in parseWorkbookSheets().
       category:String(row["Category"]||"").trim(),
-      annualFamilyIncome:String(row["Annual Family Income"]||"").trim(),
+      annualFamilyIncome:row["Annual Family Income"]==null?"":String(row["Annual Family Income"]).trim(), // numeric 0 is a real income, not a blank (audit 2026-12-05)
       guardianOccupation:String(row["Guardian Occupation"]||"").trim(),
       priorScholarshipStatus:String(row["Prior Scholarship Status"]||"").trim(),
       persistentStudentId:String(row["Persistent Student ID"]||"").trim(),

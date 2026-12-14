@@ -28,7 +28,7 @@ ok(parseMarks('0', 50).v === 0 && parseMarks('50', 50).ok && !parseMarks('-1', 5
 const wb = toWorkbookRows(st, 0);
 ok(wb.sheets.map(s => s.name).join() === 'SETUP,STUDENTS,Unit 1', 'sheet names');
 const t = wb.sheets[2].rows; ok(t[0].join() === 'Student ID,Maths Marks,Science Marks,Absent Days,Remark', 'class teacher sheet header');
-ok(t[2][1] === 'AB', 'absent cell kept as text');
+ok(t[2][1] === null, 'AB goes to the analysis as a blank (the analysis reads blank as absent, and no "invalid number" warning)');
 const ts = toWorkbookRows(sub, 0).sheets[2].rows; ok(ts[0].join() === 'Student ID,Maths Marks,Science Marks', 'subject teacher sheet has no absent/remark columns');
 ok(toPayload(st).rev === 1 && st.payload.rev === 0, 'save bumps rev on a copy');
 process.exit(fail ? 1 : 0);

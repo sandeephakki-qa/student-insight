@@ -1,0 +1,63 @@
+{
+ "ledger": {
+  "entries": [
+   {
+    "seq": 1,
+    "kind": "mark",
+    "rec": "0|9|S1|1",
+    "field": "mark",
+    "val": "45",
+    "at": 1797210564333,
+    "by": "2026T0007",
+    "prev": "0",
+    "hash": "5c7b08dab5578ebeac4745f1c0bac88c8e97f32c68b83dc71316943c162de949"
+   },
+   {
+    "seq": 2,
+    "kind": "mark",
+    "rec": "0|9|S2|2",
+    "field": "mark",
+    "val": "AB",
+    "at": 1797210564333,
+    "by": "2026T0007",
+    "prev": "5c7b08dab5578ebeac4745f1c0bac88c8e97f32c68b83dc71316943c162de949",
+    "hash": "96aec1e75d2a16899112d7f10bcc6c401adf188f93284d4aec784ad21f2a1ee1"
+   },
+   {
+    "seq": 3,
+    "kind": "att",
+    "rec": "0|9|S2|att",
+    "field": "absent",
+    "val": "3",
+    "at": 1797210564333,
+    "by": "2026T0007",
+    "prev": "96aec1e75d2a16899112d7f10bcc6c401adf188f93284d4aec784ad21f2a1ee1",
+    "hash": "d9daff2ba05af04c1b87e6d7a8e44385c021efaafc967be825c757a2c75baf6b"
+   },
+   {
+    "seq": 4,
+    "kind": "att",
+    "rec": "0|9|S2|att",
+    "field": "remark",
+    "val": "Better ✓ ಕನ್ನಡ",
+    "at": 1797210564333,
+    "by": "2026T0007",
+    "prev": "d9daff2ba05af04c1b87e6d7a8e44385c021efaafc967be825c757a2c75baf6b",
+    "hash": "dc56cc9870bbd419c844581fe0fe56581f46a49de931782493829a3ccdfdb91f"
+   },
+   {
+    "seq": 5,
+    "kind": "mark",
+    "rec": "0|9|S1|2",
+    "field": "mark",
+    "val": "12",
+    "at": 1797210564338,
+    "by": "2026T0007",
+    "prev": "dc56cc9870bbd419c844581fe0fe56581f46a49de931782493829a3ccdfdb91f",
+    "hash": "70e1b87451ef6825159c9e273929f1b195fa4e9cc9522f4461b352a7860d76fe"
+   }
+  ],
+  "v": 1,
+  "ingested_upto": 0
+ }
+}

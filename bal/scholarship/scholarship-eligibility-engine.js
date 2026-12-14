@@ -16,6 +16,20 @@
 // noFailRule / eligibilityType are compared case-sensitively against the
 // exact strings project-setup.js writes ("Yes", "Merit-cum-Need", etc.).
 
+// Income / category inputs come from free-typed spreadsheet cells, so they are read strictly (audit 2026-12-05, PWA findings 1-3):
+// a value that is not clearly a number or a known category counts as "missing", never as a guess.
+const KNOWN_CATEGORIES = ["general", "obc", "sc", "st", "ews", "other"];
+const isKnownCategory = raw => KNOWN_CATEGORIES.includes(String(raw == null ? "" : raw).trim().toLowerCase());
+
+/** Whole-cell income: 250000, 250,000 (Western), 2,50,000 (Indian), optional leading ₹ / Rs / INR / $ and decimals. Anything else -> null. */
+function parseIncome(raw) {
+  const t = String(raw == null ? "" : raw).trim().replace(/^(?:₹|rs\.?|inr|\$)\s*/i, "");
+  if (!t) return null;
+  if (!(/^\d+(\.\d+)?$/.test(t) || /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) || /^\d{1,2}(,\d{2})+,\d{3}(\.\d+)?$/.test(t))) return null;
+  const n = Number(t.replace(/,/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
 function calculateScholarshipEligibility(students, schemeConfig) {
   // BUG FIX (found via Sample_16_Phase1_AllScenarios.xlsx): academicPass
   // and the income check used to gate `eligible` unconditionally for
@@ -58,10 +72,11 @@ function calculateScholarshipEligibility(students, schemeConfig) {
 
     const missingFields = [];
     if (!valid.length) missingFields.push("testAvgs");
-    if (needsIncome && !String(st.annualFamilyIncome || "").trim()) {
+    const incomeValue = parseIncome(st.annualFamilyIncome);
+    if (needsIncome && incomeValue === null) {
       missingFields.push("annualFamilyIncome");
     }
-    if (needsCategory && !String(st.category || "").trim()) {
+    if (needsCategory && !isKnownCategory(st.category)) {
       missingFields.push("category");
     }
     const dataComplete = missingFields.length === 0;
@@ -112,11 +127,10 @@ function calculateScholarshipEligibility(students, schemeConfig) {
     // Income — only relevant for need-based types; three states.
     let incomeCheck = true; // not applicable → treated as passing, unused in eligible
     if (needsIncome) {
-      const raw = String(st.annualFamilyIncome || "").trim();
-      if (!raw) {
+      if (incomeValue === null) {
         incomeCheck = "Data Missing";
       } else {
-        incomeCheck = parseFloat(raw) <= schemeConfig.maxFamilyIncome;
+        incomeCheck = incomeValue <= schemeConfig.maxFamilyIncome;
       }
     }
 
@@ -124,8 +138,8 @@ function calculateScholarshipEligibility(students, schemeConfig) {
     // reserved-category membership (see comment above needsCategory).
     let categoryCheck = true; // not applicable → treated as passing, unused in eligible
     if (needsCategory) {
-      const cat = String(st.category || "").trim();
-      categoryCheck = !!cat && cat.toLowerCase() !== "general";
+      const cat = String(st.category == null ? "" : st.category).trim();
+      categoryCheck = isKnownCategory(cat) && cat.toLowerCase() !== "general";
     }
 
     const reasonCodes = [];
@@ -231,4 +245,4 @@ if (typeof module !== "undefined" && module.exports) {
 // browser <script type="module"> load, same convention as every other
 // js/*.js file). CJS block above stays untouched for the existing
 // test-*.js node scripts.
-export { calculateScholarshipEligibility, reasonCodeParams };
+export { calculateScholarshipEligibility, reasonCodeParams, parseIncome, isKnownCategory };

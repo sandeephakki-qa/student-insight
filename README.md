@@ -73,7 +73,7 @@ Rules (full ruleset and decisions log in [`planner.md`](planner.md); AI/dev refe
 - **Layers**: UI → BAL → DAL. `bal/` never imports `ui/` and never touches page DOM, jQuery, toasts or navigation.
 - **Acyclic imports**: the static import graph is a DAG. A module imports only from layers below it. An upward call goes through a port (`core/ports.js`): `const goStep = port('goStep')` in the caller, `provide({ goStep })` in the provider.
 - **Feature toggles**: `Feature_X: Yes/No` rows in the `SETUP` tab (Scholarship, Compare, Smart Search, Reports). A missing row means on. See `core/feature-registry.js` and `core/read-feature-flags.js`.
-- **Offline**: `sw.js` precaches the whole app shell at install, so the app works offline from the first visit (other languages are cached on first use).
+- **Offline**: `sw.js` precaches the whole app shell at install, so the app works offline from the first visit (other languages are cached on first use). One exception: the sample workbooks behind "Try Now" / Sample Files are always fetched from the network (never served stale from cache), so those demo files need a connection. Your own workbooks and teacher packs are opened from your device and work offline.
 
 ### Developer commands
 
@@ -86,6 +86,8 @@ npm run gen:sw                   # regenerate the service-worker precache list (
 npm run check:sw                 # fail if that list is stale
 npm run lint:i18n                # locale key parity + hardcoded-string lint
 npm run test:engine              # also: test:completeness, test:report-views
+npm run explore:validate          # Explore data files vs docs/explore/DATA_CONTRACT.md
+npm run test:explore              # Explore fetcher/filter/UI tests (see docs/explore/)
 ```
 
 After adding or removing any JS, CSS or `en.json` file: run `npm run gen:sw` and bump `CACHE_VERSION` in `sw.js`. New modules must be imported from `core/main.js`.

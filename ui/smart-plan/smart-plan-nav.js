@@ -36,6 +36,7 @@ import { srT } from '../../core/render-i18n.js';
 import { COUNTRY_LANGUAGES } from '../../core/shared-constants.js';
 import { getStudents, getSetup } from '../../dal/common/data-access.js';
 import { computeEligibility } from '../../bal/smart-plan/eligibility.js';
+import { strengthsMap } from '../common/strengths-floor-ui.js';
 import { buildPrompt, promptFileName } from '../../bal/smart-plan/prompt-builder.js';
 import { parseResponse } from '../../bal/smart-plan/response-parser.js';
 import { detectKind, isUnreadableName } from '../../bal/smart-plan/result-text.js';
@@ -60,7 +61,8 @@ async function loadData() {
   _setup = await getSetup(); _students = await getStudents();
   const key = (APP.homeSingleFile && APP.homeSingleFile.fileName) + '|' + _students.length + '|' + ((_setup && _setup.tests) || []).length;
   if (S.fileKey !== key) {
-    resetFor(key);                                // a different file/analysis: drop selections and any prompt session...
+    resetFor(key);
+    ((_setup && _setup.tests) || []).forEach(t => S.checked.add(t.name));   // every test ticked by default: everyone with marks is included                                // a different file/analysis: drop selections and any prompt session...
     const saved = loadSession(key);                // ...then offer back a not-yet-consumed, not-yet-expired one for THIS exact file, if any
     if (saved) { S.session = { token: saved.token, studentIds: saved.studentIds, evidence: saved.evidence, testNames: saved.testNames, subjects: saved.subjects, language: saved.language, checked: saved.checked }; S.checked = new Set(saved.checked || []); S.promptFile = saved.promptFile || ''; }
   }
@@ -147,7 +149,7 @@ export async function generatePromptFile() {
   const ids = new Set(selectedIds());
   if (!ids.size) return;
   const elig = S.eligible.filter(e => ids.has(e.id));
-  const p = buildPrompt(elig, _students, _setup, { outputLanguage: currentLanguageName() });
+  const p = buildPrompt(elig, _students, _setup, { outputLanguage: currentLanguageName(), strengths: strengthsMap(_students) });
   const base = (APP.homeSingleFile && APP.homeSingleFile.fileName) || APP._origFileName || (_setup.instName + ' ' + _setup.className);
   const fname = promptFileName(base);
   S.session = { token: p.validationToken, studentIds: p.studentIds, evidence: p.evidence, testNames: p.testNames, subjects: p.subjects, language: p.language, checked: [...S.checked] };
@@ -218,7 +220,7 @@ export async function downloadRedoPrompt() {
   await loadData();
   if (!S.session || !S.result || !S.plan || !S.plan.ids.length) return;
   const elig = computeEligibility(_students, S.session.checked).eligible;
-  const p = buildRedoPrompt(elig, _students, _setup, S.session, S.plan, { outputLanguage: S.session.language || currentLanguageName() });
+  const p = buildRedoPrompt(elig, _students, _setup, S.session, S.plan, { outputLanguage: S.session.language || currentLanguageName(), strengths: strengthsMap(_students) });
   const base = (APP.homeSingleFile && APP.homeSingleFile.fileName) || APP._origFileName || (_setup.instName + ' ' + _setup.className);
   const fname = redoFileName(base);
   S.redoFile = fname; S.redoWaiting = true; S.error = '';

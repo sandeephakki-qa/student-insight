@@ -1497,5 +1497,6 @@ delete.
     - v1.2 — 7 generic analytics add-ons on existing data columns: best/ worst test, subject-vs-class delta, rank movement, "first time below pass" flag, report-card-comment field, attendance-vs-…
     - v1.1 — mark-overflow cap, Export gate, scrollable data-issue banner, session-name-badge clearing, growth-rate clamp (all in §2 now, not repeated here).
     - v1.0 — baseline: grouped-header detection, formula-injection stripping, competition ranking, gender-gap privacy floor.
+    - v4.46 — Explore tab (Insight|Explore). Lazy feature: core/explore-tabs.js eager, rest lazy. localStorage exceptions (UI prefs only, never student data): studin.explore.prefs.v1, studin.explore.tab.v1. Feed data in data/explore/ is written only by GitHub Actions (scripts/explore/). See docs/explore/DATA_CONTRACT.md and HANDOVER.md.
 ════════════════════════════════════════════════════════════════════════
 ```

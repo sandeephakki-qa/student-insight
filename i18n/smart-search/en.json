@@ -54,5 +54,13 @@
   "smart_which_student_prompt": "Which student would you like to ask about? Type their name and try again.",
   "smart_ask_a_question": "Ask a question",
   "smart_empty_example": "Type a question below — e.g. \"which subject is weakest\" or \"any students at risk\".",
-  "smart_launcher_title": "Ask a question about this class"
+  "smart_launcher_title": "Ask a question about this class",
+  "smart_no_subject_data": "No subject data available yet.",
+  "smart_no_subject_compare_data": "No subject comparison data available yet.",
+  "smart_needs_2_tests_growth": "Needs at least 2 tests recorded to compute a growth rate.",
+  "smart_needs_2_tests_compare": "Needs at least 2 tests recorded to compare.",
+  "smart_no_home_plan": "No home plan generated yet.",
+  "smart_no_school_plan": "No school-side plan generated for this student.",
+  "smart_no_parent_message": "No parent message generated yet.",
+  "smart_not_enough_history": "Not enough test history yet."
 }

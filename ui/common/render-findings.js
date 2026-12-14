@@ -66,6 +66,9 @@ function collectFindingReasons(kind,st){
   if(kind==="top"&&a.rank<=3)reasons.push(srT("finding_ranked_num",{rank:a.rank}));
   if(kind==="top"&&a.competitiveReadiness==="High")reasons.push(srT("finding_competitive_high"));
   if(kind==="help"&&a.wellbeingFlag&&a.wellbeingFlag!=="low")reasons.push(srT("finding_wellbeing_check",{level:srT("val_level_"+a.wellbeingFlag)}));
+  // the list rule (bucketIsHelp) also counts a student whose rank slipped; give that the same reason text so no listed student reads "All good"
+  if(kind==="help"&&a.rankMovement<0)reasons.push(srT("finding_rank_slipped",{name:(st.name||"").split(" ")[0]||st.name}));
+  if(kind==="top"&&a.rankMovement>0)reasons.push(srT("finding_rank_moved_up",{name:(st.name||"").split(" ")[0]||st.name}));
   return reasons.length?reasons:[srT("bucket_all_good")];
 }
 
@@ -298,7 +301,7 @@ function renderClassAnswer(){
     <div class="chart-container" style="margin-top:14px"><div class="card-title">${esc(srT("card_subject_averages"))}</div><canvas id="bucket-chart-classsubj"></canvas></div>
     <div class="chart-container" style="margin-top:14px"><div class="card-title">${esc(srT("card_class_trend_over_tests"))}</div><canvas id="bucket-chart-classtrend"></canvas></div>
     <div class="card" style="margin-top:14px">
-      <div class="card-title" style="margin-bottom:8px">Performance Heatmap — Student × Subject</div>
+      <div class="card-title" style="margin-bottom:8px">${esc(srT("hs_heatmap_title"))}</div>
       <div class="heatmap-wrap" id="bucket-heatmap-wrap"></div>
     </div>`:"";
   $("#bucket-answer-screen").html(`

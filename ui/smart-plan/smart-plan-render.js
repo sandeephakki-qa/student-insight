@@ -81,9 +81,15 @@ function buildCard2Html(m) {
   return card(h(srT('smartplan_card2_title')) + sub(srT('smartplan_card2_hint')) + expecting + pick + paste + need + err + note + confirmHtml(m.confirm) + summaryHtml(m.result) + redone + flagHtml(m.plan, m.busy) + needConfirm + gen, 'smartplan-card2');
 }
 
+// three-step strip: the active step follows the work (pick tests -> prompt copied -> answer pasted)
+function stepStripHtml(m) {
+  const at = (m.card2 && m.card2.result) ? 3 : ((m.card1 && m.card1.promptFile) || (m.card2 && m.card2.haveSession)) ? 2 : 1;
+  const st = (n, key) => `<div style="flex:1;min-width:0;padding:8px 10px;border-radius:var(--r-sm);font-size:12.5px;font-weight:${n === at ? 700 : 500};background:${n === at ? 'var(--c-primary)' : 'var(--c-surface2,#eef2ef)'};color:${n === at ? '#fff' : n < at ? 'var(--c-primary)' : 'var(--c-text3)'}">${n < at ? '&#10003; ' : ''}${n}. ${esc(srT(key))}</div>`;
+  return `<div id="smartplan-steps" style="display:flex;gap:8px;margin-block-end:14px">${st(1, 'smartplan_step1')}${st(2, 'smartplan_step2')}${st(3, 'smartplan_step3')}</div>`;
+}
 function buildScreenHtml(m) {
   return `<div id="smartplan-screen" style="max-width:760px;margin:0 auto;padding:6px 4px">
-    <div style="margin-block-end:14px">${h(srT('smartplan_title'))}${sub(srT('smartplan_intro'))}</div>
+    <div style="margin-block-end:14px">${h(srT('smartplan_title'))}${sub(srT('smartplan_intro'))}</div>${stepStripHtml(m)}
     ${buildCard1Html(m.card1)}${buildCard2Html(m.card2)}</div>`;
 }
 

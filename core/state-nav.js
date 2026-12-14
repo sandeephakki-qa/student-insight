@@ -1,4 +1,5 @@
 import { COUNTRY_LANGUAGES, DEFAULT_COUNTRY } from './shared-constants.js';
+import { onStepChanged } from './explore-tabs.js';
 
 
 import { APP } from './app-state.js';
@@ -175,7 +176,7 @@ async function goStep(step){
   if(isNavLockedForSetupTabs()&&(step==="setup"||step==="about"||step==="faq")){
     return;
   }
-  if(isRunComputing()&&step==="scholarship"){
+  if(isRunComputing()&&(step==="scholarship"||step==="explore")){
     return;
   }
   if(step==="ai"&&!APP.compareMode&&!APP.rawData){toast(srT("val_upload_file_home_first"),"warn");return;}
@@ -195,6 +196,7 @@ async function goStep(step){
   // shows the decorated locked explanation in #panel-scholarship instead
   // of the real not-enabled/enabled content — see that file.
   APP.currentStep=step;
+  onStepChanged(step); // Insight|Explore tab state + #hash (core/explore-tabs.js)
   // BUG FIX (i18n-lock): analysis narrative (flag_reason_*, findings, AI
   // summaries) is generated once by computeAnalysis() and baked into
   // APP.students as plain strings — it is NOT re-translated by the
@@ -246,7 +248,7 @@ async function goStep(step){
     // renderShellRightRail above still populate the same pitch-row
     // content for step==="home" — nothing removed, just no longer forced
     // open by default).
-    const railsCollapseOnThisStep = (step==="setup"||step==="about"||step==="faq"||step==="home");
+    const railsCollapseOnThisStep = (step==="setup"||step==="about"||step==="faq"||step==="home"||step==="marks"||step==="explore");
     if(typeof setShellRailsOpen==="function") setShellRailsOpen(!railsCollapseOnThisStep);
     // Video-tiles ask: Properties (end rail) defaults OPEN on Home now
     // (it shows the video list, not useless bullets), overriding the
@@ -281,6 +283,22 @@ async function goStep(step){
   if(step==="scholarship"){
     const { renderScholarshipPanel } = await import('../ui/scholarship/scholarship-nav.js');
     renderScholarshipPanel();
+  }
+  if(step==="marks"){
+    // Teacher Pack page (only reachable while a .studinpack is open); lazy like Scholarship.
+    const { showMarksPage } = await import('../ui/teacher-pack/pack-ui.js');
+    showMarksPage();
+  }
+  // Explore is lazy: its code, CSS, strings and data load only the first time this tab opens.
+  if(step==="explore"){
+    try{
+      const { renderExplore } = await import('../ui/explore/explore-ui.js');
+      await renderExplore();
+    }catch(err){
+      console.error("Explore failed to load; Insight is unaffected:",err);
+      const box=document.getElementById("panel-explore");
+      if(box&&!box.children.length){ const p=document.createElement("p"); p.setAttribute("role","status"); p.textContent=srT("explore_load_failed"); box.appendChild(p); }
+    }
   }
   if(step==="export"){
     if(APP.compareMode){

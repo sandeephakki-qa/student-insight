@@ -1,3 +1,4 @@
+import { readXlsx } from './xlsx-reader.js';
 import { AI_FEATURES } from './shared-constants.js';
 
 
@@ -782,7 +783,7 @@ function handleUpdateUpload(input){
 // schema-agnostic — no changes needed there) and autoInferSetup() (reads
 // the SETUP tab, also unchanged) as-is.
 function loadMergeSourceFromArrayBuffer(arrayBuffer,fileName){
-  const wb=XLSX.read(new Uint8Array(arrayBuffer),{type:"array"});
+  const wb=readXlsx(new Uint8Array(arrayBuffer));
   parseWorkbookSheets(wb);
   const isIndividual=APP.setup.mode==="individual";
   const sheetNamesUpper=wb.SheetNames.map(n=>n.toUpperCase().trim());
@@ -1615,7 +1616,7 @@ function handleHomeImportFiles(files){
     import('../ui/teacher-pack/pack-ui.js').then(m=>m.openPackFile(files[0],{importFile:handleHomeImport}));
     return;
   }
-  APP.teacherPack=null;document.getElementById("tp-bar")?.remove();
+  if(APP.teacherPack){APP.teacherPack=null;document.body.classList.remove("tp-open","tp-demo");const tpPanel=document.getElementById("panel-marks");if(tpPanel)tpPanel.innerHTML="";}
   APP._isSampleData=false; // FEEDBACK #9: any real upload clears the "you're viewing sample data" banner
   // v2.4: 2+ files at once now go through Compare Sections silently — no
   // "Compare Sections" click needed. Once every file has finished loading,
@@ -1704,7 +1705,7 @@ function handleHomeImport(file){
   reader.onload=async e=>{
     try{
       const { renderHomeFileList } = await import('../ui/compare/compare-ui.js'); const { resolveMarksRows } = await import('../bal/compare/compute-compare.js');
-      const wb=XLSX.read(e.target.result,{type:"array"});
+      const wb=readXlsx(e.target.result);
       // Phase 2 Task 07: raw original bytes + filename, same
       // origArrayBuffer convention loadMergeSourceFromArrayBuffer() below
       // already uses for its own backup — kept here too so the

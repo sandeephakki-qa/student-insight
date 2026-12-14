@@ -4,6 +4,7 @@
    Split out of bal/compare/compute-compare.js (2026-10-03): pure logic stays
    there; everything that touches the DOM / toast / navigation lives here.
 */
+import { readXlsx } from '../../core/xlsx-reader.js';
 import { startAiLoaderCardCycle, stopAiLoaderCardCycle } from '../../core/app-utils-init.js';
 import { esc, toast } from '../../core/dom-helpers.js';
 import { computeAnalysis, computeGenderAnalysis, parseStudents, takeParseNotices } from '../../bal/common/compute-stats.js';
@@ -42,7 +43,7 @@ function processCompareFile(file,done){
   const reader=new FileReader();
   reader.onload=e=>{
     try{
-      const wb=XLSX.read(e.target.result,{type:"array"});
+      const wb=readXlsx(e.target.result);
       parseWorkbookSheets(wb); // overwrites the shared APP.rawData — snapshotted into this section immediately below, so it's safe even though later files will overwrite it again
       const sectionRawData=APP.rawData;
       const peek=peekSectionSetup(sectionRawData);
@@ -554,7 +555,7 @@ function selectCompareGroup(groupId){
 function renderManagementGrid(mg){
   if(!mg)return "";
   const kpis=`<div class="grid-4" style="margin-bottom:16px">
-    <div class="kpi-card"><div class="kpi-label">Classes × Sections</div><div class="kpi-val">${mg.classes.length} × ${mg.sectionKeys.length}</div></div>
+    <div class="kpi-card"><div class="kpi-label">${esc(srT("hs_cmp_classes_sections"))}</div><div class="kpi-val">${mg.classes.length} × ${mg.sectionKeys.length}</div></div>
     <div class="kpi-card"><div class="kpi-label">${esc(srT("kpi_school_avg"))}</div><div class="kpi-val" style="color:${mg.schoolAvg>=60?"var(--c-success)":mg.schoolAvg>=35?"var(--c-warn)":"var(--c-danger)"}">${mg.schoolAvg}%</div></div>
     <div class="kpi-card"><div class="kpi-label">${esc(srT("kpi_school_pass_rate"))}</div><div class="kpi-val">${mg.schoolPassRate}%</div></div>
     <div class="kpi-card"><div class="kpi-label">${esc(srT("kpi_total_at_risk"))}</div><div class="kpi-val" style="color:${mg.totalAtRisk>0?"var(--c-danger)":"inherit"}">${mg.totalAtRisk}</div></div>
@@ -573,8 +574,8 @@ function renderManagementGrid(mg){
     return `<tr><td style="font-weight:700;white-space:nowrap">${esc(c.cls)}</td>${cells}<td style="text-align:center;font-weight:800;color:${cellText(c.avg)}">${c.avg}%</td></tr>`;
   }).join("");
   const grid=`<div class="card" style="margin-bottom:16px">
-    <div class="card-title" style="margin-bottom:4px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='4' y='3' width='16' height='18' rx='1'/><path d='M9 21V15h6v6'/><path d='M9 7h1M9 11h1M14 7h1M14 11h1'/></svg> Class × Section Overview</div>
-    <div style="font-size:11.5px;color:var(--c-text2);margin-bottom:12px">Colour = average score. Click any cell to open that section's full dashboard.</div>
+    <div class="card-title" style="margin-bottom:4px"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='4' y='3' width='16' height='18' rx='1'/><path d='M9 21V15h6v6'/><path d='M9 7h1M9 11h1M14 7h1M14 11h1'/></svg> ${esc(srT("hs_cmp_overview"))}</div>
+    <div style="font-size:11.5px;color:var(--c-text2);margin-bottom:12px">${esc(srT("hs_cmp_overview_hint"))}</div>
     <div class="tbl-wrap"><table class="data-table"><thead>${headerRow}</thead><tbody>${bodyRows}</tbody></table></div>
   </div>`;
   const bestClass=mg.classes[0],worstClass=mg.classes[mg.classes.length-1];
@@ -585,7 +586,7 @@ function renderManagementGrid(mg){
   // computeWeakSubjects()/computeFlaggedSections()) and shown regardless
   // of whether this Class×Section grid is present at all.
   return `<div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#1e3a5f,#2a4a7f);color:#fff">
-    <div style="font-weight:800;font-size:15px;margin-bottom:2px">Management Summary — All Classes &amp; Sections</div>
+    <div style="font-weight:800;font-size:15px;margin-bottom:2px">${esc(srT("hs_cmp_mgmt_title"))}</div>
     <div style="font-size:11.5px;opacity:.85">Best performing class: ${esc(bestClass.cls)} (${bestClass.avg}%) · Needs most attention: ${esc(worstClass.cls)} (${worstClass.avg}%)</div>
   </div>`+kpis+grid;
 }

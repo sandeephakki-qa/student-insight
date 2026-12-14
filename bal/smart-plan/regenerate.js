@@ -9,7 +9,7 @@ import { applyQuality, redoPlan } from './quality-checks.js';
 function buildRedoPrompt(eligible, students, setup, session, plan, opts) {
   const want = new Set((plan && plan.ids) || []);
   const subset = (eligible || []).filter(e => want.has(e.id));
-  return buildPrompt(subset, students, setup, { outputLanguage: opts && opts.outputLanguage, token: session.token, redo: plan.texts });
+  return buildPrompt(subset, students, setup, { outputLanguage: opts && opts.outputLanguage, token: session.token, redo: plan.texts, strengths: opts && opts.strengths });
 }
 
 // Same naming convention as the main prompt: <basename>_smart-planner-redo.xml

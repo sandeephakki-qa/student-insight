@@ -7,9 +7,10 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "homepage": "https://studin.in/",
   "devDependencies": {
+    "@e965/xlsx": "^0.20.3",
     "chart.js": "^4.5.1",
     "jsdom": "^30.0.1",
-    "jspdf": "^2.5.2",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.1",
     "xlsx": "^0.18.5",
     "xlsx-js-style": "^1.2.0"
@@ -18,6 +19,9 @@
     "audit-deps": "npm audit --omit=dev",
     "test:engine": "node dev-tests/test-engine.mjs",
     "test:completeness": "node dev-tests/test-completeness.mjs",
+    "test:scholarship-inputs": "node dev-tests/test-scholarship-inputs.mjs",
+    "test:xlsx-reader": "node dev-tests/test-xlsx-reader.mjs",
+    "test:report-data": "node dev-tests/test-report-data.mjs",
     "test:report-views": "node dev-tests/test-report-views.mjs",
     "test:pdf-reports": "node dev-tests/test-pdf-reports.mjs",
     "test:loader-cards": "echo 'Needs a static file server on 127.0.0.1:8899 first, e.g.: python3 -m http.server 8899 --bind 127.0.0.1' && node dev-tests/verify-loader-cards.cjs",
@@ -26,8 +30,18 @@
     "check:sw": "python3 scripts/gen-sw-precache.py --check",
     "gen:sw": "python3 scripts/gen-sw-precache.py",
     "check:layers": "python3 scripts/check-layers.py",
-    "check:all": "npm run check:cycles && npm run check:layers && npm run check:sw && npm run lint:i18n && npm run test:engine && npm run test:completeness && npm run test:report-views && npm run test:smart-plan",
-    "test:smart-plan": "node dev-tests/test-smart-plan-eligibility.mjs && node dev-tests/test-smart-plan-prompt.mjs && node dev-tests/test-smart-plan-parser.mjs && node dev-tests/test-smart-plan-v2.mjs"
+    "test:pack": "node dev-tests/test-pack-crypto.mjs && node dev-tests/test-pack-model.mjs && node dev-tests/test-pack-ledger.mjs && node dev-tests/test-pack-attendance.mjs && node dev-tests/test-pack-portion.mjs && node dev-tests/test-pack-migrate.mjs && node dev-tests/test-pack-merge.mjs && node dev-tests/test-attendance-insight.mjs && node dev-tests/test-strengths-floor.mjs",
+    "check:all": "npm run check:cycles && npm run check:layers && npm run check:sw && npm run lint:i18n && npm run test:engine && npm run test:completeness && npm run test:scholarship-inputs && npm run test:report-data && npm run test:report-views && npm run test:smart-plan && npm run test:xlsx-reader && npm run explore:validate && npm run test:explore && npm run test:theme && npm run test:pack",
+    "test:smart-plan": "node dev-tests/test-smart-plan-eligibility.mjs && node dev-tests/test-smart-plan-prompt.mjs && node dev-tests/test-smart-plan-strengths.mjs && node dev-tests/test-smart-plan-parser.mjs && node dev-tests/test-smart-plan-v2.mjs",
+    "explore:fetch": "node scripts/explore/fetch-feeds.mjs",
+    "explore:validate": "node scripts/explore/validate.mjs",
+    "test:explore": "node dev-tests/test-explore-fetcher.mjs && node dev-tests/test-explore-logic.mjs && node dev-tests/test-explore-courses.mjs && node dev-tests/test-explore-news.mjs && node dev-tests/test-explore-ui.mjs",
+    "explore:check-links": "node scripts/explore/check-links.mjs",
+    "explore:update": "node scripts/explore/update.mjs",
+    "explore:discover": "node scripts/explore/discover-pib.mjs",
+    "explore:import": "node scripts/explore/import-inbox.mjs",
+    "news": "node scripts/explore/news.mjs",
+    "test:theme": "node dev-tests/test-theme-boot.mjs"
   },
   "keywords": []
 }

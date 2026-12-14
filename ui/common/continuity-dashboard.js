@@ -283,9 +283,9 @@ function renderContinuityStudentDetail(student){
       </div>
       <canvas id="continuity-student-chart" height="180"></canvas>
       ${showProjection?`<div class="continuity-disclaimer${lowConfidence?" continuity-disclaimer-low":""}">
-        <span>Dashed = trend-based estimate off this student's own history — not a guarantee.</span>
+        <span>${esc(srT("hs_cont_dashed"))}</span>
         ${!canProject&&present.length<2?`<span class="continuity-disclaimer-note">${esc(srT("continuity_needs_2_periods"))}</span>`:""}
-        ${!canProject&&present.length>=2&&lastPresentIdx!==c.periods.length-1?"<span class=\"continuity-disclaimer-note\">No projection past this student's last present period.</span>":""}
+        ${!canProject&&present.length>=2&&lastPresentIdx!==c.periods.length-1?"<span class=\"continuity-disclaimer-note\">"+esc(srT("hs_cont_no_projection"))+"</span>":""}
         ${lowConfidence?`<span class="continuity-lowconf-badge">${esc(srT("continuity_low_confidence"))}</span>`:""}
       </div>`:""}
     </div>
@@ -324,7 +324,7 @@ function renderContinuityStudentDetail(student){
   // at all (diff.carried empty) there's nothing to show a trend for —
   // show an explicit empty state instead of a blank card.
   $("#continuity-student-subject-chips").html(chipsHtml||
-    "<div class='continuity-empty-state'>No subjects carried a name over from the prior period — no trend to show yet.</div>");
+    "<div class='continuity-empty-state'>"+esc(srT("hs_cont_no_subjects"))+"</div>");
 }
 let _continuityStudentChart=null;
 

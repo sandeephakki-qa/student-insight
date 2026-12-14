@@ -89,3 +89,17 @@ Last updated: all steps 0-13. Zips: `StudIn-PWA_step3.zip` (steps 0-3) and `Stud
 - `scripts/explore/pib-feed-urls.txt` holds the 20 press-release feeds the owner supplied (ModId=8 one skipped). `npm run explore:discover` fetches each once, works out language (from the headline script) and region (from the channel title), prints a table; with `-- --apply` it adds them to `sources.json` as `pib-r<Regid>-l<Lang>` with a `section` label. Detected language/states MUST be reviewed (Devanagari = Hindi or Marathi; Bengali script = Bengali or Assamese).
 - News has a "By date | By section" toggle. Items carry an optional `section` (from the source).
 - PIB returns HTTP 403 to scripts (owner's Mac, correct feed URLs that open in Safari). Added `npm run explore:import`: reads feeds saved from the browser into `data/explore/inbox/` (name `langN-regN.xml`), creates sources with detected language/states, runs the normal pipeline. No user-agent disguising on purpose. Follow-up: ask PIB for permission.
+
+## Update: simplest update path
+- `npm run news` (scripts/explore/news.mjs): paste "Headline | link" lines, it writes curated.json, merges into month files, validates, and optionally commits and pushes. `--clear-placeholders` removes sample items. New curated source `pib-manual`.
+- GitHub Actions workflows (ci, explore-feed, deploy-qa) were REMOVED from the project to keep it simple. The site deploys through GitHub's own Pages build (branch deploy). The daily link check and PIB fetch scripts still exist but are manual (`npm run explore:update`).
+
+## Update: themes (owner only)
+- `themes/themes.json` (`active`), `themes/theme-boot.js`, `themes/theme-1/` (empty css = original), `themes/theme-2/theme.css` (pass 1: surfaces, rails, step pills, cards, light + dark). Theme 2 is ACTIVE now. See docs/theme/README.md.
+- Theme 1 proven identical to the pre-theme code on 10 screens (pixel compare). Pending for Theme 2: Home hero, Help menu regrouping, text overrides, phone view review.
+
+## Update: Explore is now the Career path explorer (news hidden)
+- Tabs: Career path (default), Courses; News is hidden by `data/explore/explore.settings.json` (`showNews:false`). The news code is untouched; set `showNews:true` to bring it back.
+- Career path: pick a stage (After 10th / 12th / graduation) or search, drill down (stream, degree, postgraduate, doctorate ladder), exam links with daily badges, "related courses", and a Colleges panel by state, district, city. College lists come from `data/explore/colleges/<state>.json` (see README there); until a state file exists the panel shows links to AISHE, NIRF, NMC, AICTE, UGC. NO college data is shipped, because none could be verified here.
+- `careers.json` got `go` (stream -> degrees), `flat` (lifts the school step) and `lad` (PG and doctorate ladder, 21 degrees). The old Career Bible tree UI (`ui/explore/career-bible.js`) is no longer used.
+- Theme 2 pass 2 (see docs/theme/README.md). Theme 1 re-verified pixel-identical on all 10 screens.

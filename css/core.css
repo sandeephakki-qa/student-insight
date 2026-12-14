@@ -164,6 +164,8 @@ textarea:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible,
    are left untouched; this rule just wins over .nav-file-loaded above so
    the tab never re-appears once a file loads. */
 .step-item[data-step="scholarship"]{display:none!important}
+/* Teacher Pack step: hidden unless a .studinpack is open (body.tp-open, set by ui/teacher-pack/pack-ui.js) */
+.tp-nav{display:none}body.tp-open .tp-nav{display:contents}
 .step-item.completed{color:var(--c-text2)}
 .step-num{width:20px;height:20px;border-radius:50%;background:var(--c-surface2);border:2px solid var(--c-border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;position:relative}
 .step-num::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
@@ -925,3 +927,52 @@ tr.scholarship-edit-row.se-row-incomplete{background:var(--c-danger-bg)}
 /* P1 #14: visually-hidden but screen-reader-accessible utility, used by
    the Analytics tab's chart data-table fallbacks (render-core.js). */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── Insight | Explore tabs + QA build ribbon (core/explore-tabs.js) — tokens only ── */
+.studin-tabs{display:flex;align-items:stretch;flex:0 0 auto;margin-right:var(--sp-2);border-right:1px solid var(--c-border)}
+.studin-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--c-text3);padding:0 var(--sp-4);height:var(--stepper-h);min-width:44px;cursor:pointer;white-space:nowrap;transition:var(--transition)}
+.studin-tab:hover{color:var(--c-primary)}
+.studin-tab.active{color:var(--c-primary);border-bottom-color:var(--c-primary)}
+.studin-tab:focus-visible{outline:2px solid var(--c-primary);outline-offset:-2px}
+body.explore-active #stepper>:not(.studin-tabs){display:none!important}
+/* Explore is a standalone news-style view: the Student Insight shell is hidden, only the Insight|Explore switch stays */
+body.explore-active #topbar,body.explore-active #app-shell-body,body.explore-active #footer{display:none!important}
+body.explore-active #stepper{top:0;justify-content:center;padding:0}
+body.explore-active .studin-tabs{border-right:0}
+#panel-explore{position:fixed;left:0;right:0;bottom:0;top:var(--stepper-h);overflow-y:auto;background:var(--c-bg);z-index:900}
+.studin-qa-ribbon{position:fixed;left:var(--sp-2);bottom:var(--sp-2);z-index:2000;font-size:var(--fs-xs);font-weight:700;padding:2px var(--sp-2);border-radius:var(--r-pill);background:var(--c-warn-bg);color:var(--c-warn-text);border:1px solid var(--c-warn);pointer-events:none}
+/* first-visit chooser (core/explore-tabs.js) */
+.studin-welcome{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:color-mix(in srgb,black 70%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}  /* black backdrop, 70% opacity, blurred */
+.studin-welcome[hidden]{display:none}
+.studin-welcome-card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-5);background:var(--c-surface);border-radius:var(--r-card);box-shadow:var(--shadow-lg,0 10px 30px rgba(0,0,0,.25))}
+.studin-welcome-card h2{margin:0;font-size:var(--fs-xl);color:var(--c-text)}
+.studin-welcome-btn{display:flex;flex-direction:column;gap:var(--sp-1);align-items:flex-start;text-align:left;min-height:64px;padding:var(--sp-3) var(--sp-4);border:2px solid var(--c-border);border-radius:var(--r-md);background:var(--c-surface2);color:var(--c-text);font:inherit;cursor:pointer}
+.studin-welcome-btn strong{font-size:var(--fs-lg);color:var(--c-primary)}
+.studin-welcome-btn span{font-size:var(--fs-sm);color:var(--c-text2)}
+.studin-welcome-btn:hover,.studin-welcome-btn:focus-visible{border-color:var(--c-primary);outline:none}
+.studin-welcome-btn:focus-visible{box-shadow:0 0 0 3px var(--c-primary-soft)}
+
+/* My Whole Class — List view */
+.student-list-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--c-surface)}
+.student-list-tbl th{text-align:left;padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--c-text2);border-bottom:2px solid var(--c-border)}
+.student-list-tbl td{padding:10px 14px;border-bottom:1px solid var(--c-border);white-space:nowrap}
+.student-list-tbl tbody tr:hover{background:var(--c-surface2)}
+
+/* One Student: summary first, details folded */
+.detail-next{margin:10px 0 14px;padding:10px 14px;border-radius:var(--r-sm);background:var(--c-primary-soft,var(--c-surface2));color:var(--c-text);font-size:14px}
+.detail-fold{margin:0 0 12px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface)}
+.detail-fold>summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:14px;color:var(--c-text);list-style:none}
+.detail-fold>summary::-webkit-details-marker{display:none}
+.detail-fold>summary::before{content:"\25B8";display:inline-block;margin-inline-end:8px;color:var(--c-primary);transition:transform .15s}
+.detail-fold[open]>summary::before{transform:rotate(90deg)}
+.detail-fold>*:not(summary){margin-inline:12px}
+.detail-fold>*:last-child{margin-bottom:12px}
+
+/* Smart Search: grouped starter cards */
+.sq-groups{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start;text-align:left}
+.sq-group{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface);padding:12px 14px}
+.sq-group-title{font-weight:700;font-size:13px;color:var(--c-text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.sq-chips{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.sq-chips .chat-suggestion-chip{text-align:left;white-space:normal}
+.sq-more{margin-top:8px}.sq-more>summary{cursor:pointer;font-size:13px;color:var(--c-primary);font-weight:600}
+.sq-more .sq-chips{margin-top:6px}

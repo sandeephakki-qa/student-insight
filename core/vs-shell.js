@@ -817,7 +817,7 @@ const getRecentFiles = port('getRecentFiles');
         + (isIndividual ? '' :
             '<label class="bucket-picker-row" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="exp-teacher" checked style="accent-color:var(--c-primary)"> '+esc(srT("shell_teacher_report"))+'</label>'
           + '<label class="bucket-picker-row" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="exp-mgmt" checked style="accent-color:var(--c-primary)"> '+esc(srT("shell_management_report"))+'</label>')
-        + '<label class="bucket-picker-row" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="exp-zip" checked style="accent-color:var(--c-primary)"> Bundle as ZIP</label>'
+        + '<label class="bucket-picker-row" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="exp-zip" checked style="accent-color:var(--c-primary)"> ' + esc(srT('hs_bundle_zip')) + '</label>'
         + '</details>'
         + '<button type="button" class="btn btn-success btn-glow shell-action-btn shell-action-btn-sticky" id="btn-generate-pdfs" data-action="generateAllPDFs">' + esc(srT("shell_right_generate_zip")) + '</button>';
     }

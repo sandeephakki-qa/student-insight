@@ -271,6 +271,7 @@ if (typeof globalThis.window !== 'undefined') {
 
 // ================= Kannada / non-Latin PDF text: wrapping by real width =================
 {
+  globalThis.window ??= globalThis; // the PDF module pulls in core/render-i18n.js, which registers its tables on `window` when loaded (a browser always has one)
   const { wrapText } = await import('../bal/smart-plan/study-plan-pdf.js');
   const fake = (extra) => ({ splitTextToSize: (s, w) => ['LATIN:' + s], getFontSize: () => 9, ...extra });
   assert.deepEqual(wrapText(fake(), 'Plain English text', 50), ['LATIN:Plain English text'], 'Latin text still goes through jsPDF unchanged');

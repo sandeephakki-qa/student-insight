@@ -50,10 +50,13 @@ LOCALE_NAMES = {
 # Each group = one baseline en.json + a directory/pattern for the 12
 # locale files. Add new groups here if a new locale-bearing area is added
 # to the app (e.g. a future per-locale onboarding-slider-2 deck).
+# One group per feature shard that has an English baseline (i18n/<shard>/en.json). Found on disk, so a new shard is checked
+# automatically. (Audit 2026-12-05: the old fixed list pointed at a legacy i18n/en.json that no longer exists and the check stayed green.)
+# Shards that are English only BY DECISION until their text is frozen (Explore, owner decision 2026-11/12). Remove a name here when its translations start.
+ENGLISH_ONLY = {"explore"}
 GROUPS = [
-    {"name": "main (i18n/*.json)", "dir": ROOT / "i18n", "pattern": "{lc}.json"},
-    {"name": "onboarding (i18n/onboarding/*.json)", "dir": ROOT / "i18n" / "onboarding", "pattern": "{lc}.json"},
-    {"name": "smart-plan (i18n/smart-plan/*.json)", "dir": ROOT / "i18n" / "smart-plan", "pattern": "{lc}.json"},
+    {"name": f"{d.name} (i18n/{d.name}/*.json)", "dir": d, "pattern": "{lc}.json"}
+    for d in sorted((ROOT / "i18n").iterdir()) if d.is_dir() and (d / "en.json").exists() and d.name not in ENGLISH_ONLY
 ]
 
 PLACEHOLDER_RE = re.compile(r"\{\{(\w+)\}\}")
@@ -319,6 +322,16 @@ def main():
         print(json.dumps(groups_result, ensure_ascii=False, indent=2, default=stringify_path))
     else:
         print_human_report(groups_result)
+
+    # Structural problems fail the run: no shards found, a baseline that cannot be read, or a locale file that is missing.
+    # Missing/untranslated KEYS do not fail it: translations are filled in at the end of the project, by design.
+    broken = [g["name"] + ": " + g["error"] for g in groups_result if "error" in g]
+    broken += [f'{g["name"]} {lc}: {v["error"]}' for g in groups_result if "error" not in g for lc, v in g["locales"].items() if "error" in v]
+    if not groups_result:
+        broken.append("no i18n/<shard>/en.json baselines found")
+    if broken:
+        print("\nI18N CHECK FAILED:", *broken, sep="\n  ", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

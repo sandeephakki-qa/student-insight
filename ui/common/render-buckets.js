@@ -1,4 +1,5 @@
 import { buildTestWiseHtml, buildSubjectTestBreakdownHtml } from './test-wise.js';
+import { paidMode, buildStrengthsFloorClassHtml, strengthsFloorClassData } from './strengths-floor-ui.js';
 import { BUCKET_HELP_FLAG_TYPES, BUCKET_TOP_FLAG_TYPES, bucketIsHelp, bucketIsTop } from '../../bal/common/bucket-rules.js';
 
 
@@ -285,15 +286,16 @@ function bucketDefsForMode(mode){
 function buildDashboardControlsHtml(){
   const students=APP.students||[];
   const helpCount=students.filter(bucketIsHelp).length;
-  const topCount=students.filter(bucketIsTop).length;
   const defs=bucketDefsForMode("institution");
   const byId=Object.fromEntries(defs.map(d=>[d.id,d]));
   const buckets=[
     {...byId.class,badge:null},
     {...byId.student,badge:null},
     {...byId.subject,badge:null},
-    {...byId.help,badge:helpCount},
-    {...byId.top,badge:topCount}
+    // Top Performers is gone: My Whole Class has a List view with every student ranked. Paid builds swap Who Needs Help for Strengths and floor.
+    paidMode()
+      ?{...byId.help,label:srT("bucket_sf_label"),desc:srT("bucket_sf_desc"),badge:strengthsFloorClassData().shown.length}
+      :{...byId.help,badge:helpCount}
   ];
   if(APP.features.compare!=="off"){
     buckets.push({...byId.compare,badge:null});
@@ -511,7 +513,7 @@ function renderIndividualReportAnswer(st){
   // simply omits the chart and leans on the "one test so far" banner
   // already below to point at what unlocks it.
   const nextTestPrompt=hasTrend?"":`<div class="card" style="padding:12px 16px;margin-top:14px;background:var(--c-primary-soft);border-color:var(--c-primary)">
-    <div style="font-size:12.5px;color:var(--c-text)"><strong>One test so far.</strong> Add the next test's marks (Setup → Update Existing Template) to unlock progress trend, next-test prediction, and consistency scoring — all set up already, just waiting on more data.</div>
+    <div style="font-size:12.5px;color:var(--c-text)"><strong>${esc(srT("hs_one_test_title"))}</strong> ${esc(srT("hs_one_test_body"))}</div>
   </div>`;
   // Requested fixed order for Individual mode's Progress Report: title,
   // sub, top KPI grid-4, score table, health score, bottom KPI grid-4
@@ -535,7 +537,7 @@ function renderIndividualReportAnswer(st){
     ${hasTrend?`<div class="chart-container" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div class="card-title">${esc(srT("card_progress_trend"))}</div>
-        <button class="btn btn-secondary btn-sm" data-action="shareInsightAsImage" data-arg="${esc(st.id)}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-73'/></svg> Share as Image</button>
+        <button class="btn btn-secondary btn-sm" data-action="shareInsightAsImage" data-arg="${esc(st.id)}"><svg class='ic' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><use href='#icon-73'/></svg> ${esc(srT("hs_share_image"))}</button>
       </div>
       <canvas id="bucket-chart-student-trend"></canvas>
     </div>`:""}
@@ -715,13 +717,24 @@ function buildSmartQueryCannedQuestionsHtml(){
     ? questions.concat(SmartQueryV2.perStudentQuestions())
     : questions;
   if(!allQuestions.length) return "";
-  const chips=allQuestions.map(function(q){
-    // No inline onkeydown here — this doc's CSP blocks it anyway (see the
-    // delegated Enter/Space handler in js/inline-actions.js, which already
-    // covers any [role="button"][data-action] element, this one included).
+const SQ_GROUPS=[["sq_group_class", ["class_distribution", "subject_breakdown_all", "class_topper", "attendance_correlation", "gender_gap"]], ["sq_group_subjects", ["weakest_subject", "strongest_subject"]], ["sq_group_attention", ["who_needs_help", "who_is_excelling", "rank_movement", "growth_leaders", "peer_outliers", "cohort_clusters"]], ["sq_group_student_scores", ["overall_avg_student", "grade_student", "weakest_subject_student", "best_worst_test_student", "subject_deltas", "health_score"]], ["sq_group_student_progress", ["trend", "predicted_next", "consistency", "rank_gap", "rank_movement_student", "growth_rate_student", "trend_facts_student", "attendance_student"]], ["sq_group_student_support", ["wellbeing", "home_plan_student", "school_plan_student", "parent_message_student"]]];
+  // Grouped starter cards: three questions per group are shown, the rest sit behind "More (n)". Same buttons, same ids, same answers.
+  const chipOf=function(q){
     return `<button type="button" class="chat-suggestion-chip" data-action="smartChatAskCanned" data-arg="${esc(q.id)}" data-arg2="${esc(q.label)}">${esc(q.label)}</button>`;
+  };
+  const byId=Object.fromEntries(allQuestions.map(function(q){return [q.id,q];}));
+  const used=new Set();
+  const groups=SQ_GROUPS.map(function(g){
+    const qs=g[1].map(function(id){return byId[id];}).filter(Boolean);qs.forEach(function(q){used.add(q.id);});
+    return [g[0],qs];
+  });
+  const rest=allQuestions.filter(function(q){return !used.has(q.id);});
+  if(rest.length) groups.push(["sq_group_other",rest]);
+  const cards=groups.filter(function(g){return g[1].length;}).map(function(g){
+    const head=g[1].slice(0,3).map(chipOf).join(""),more=g[1].slice(3);
+    return `<div class="sq-group"><div class="sq-group-title">${esc(srT(g[0]))}</div><div class="sq-chips">${head}</div>${more.length?`<details class="sq-more"><summary>${esc(srT("sq_more",{n:more.length}))}</summary><div class="sq-chips">${more.map(chipOf).join("")}</div></details>`:""}</div>`;
   }).join("");
-  return `<div class="chat-suggestions chat-suggestions-canned">${chips}</div>`;
+  return `<div class="chat-suggestions chat-suggestions-canned sq-groups">${cards}</div>`;
 }
 // Loader guard shared with the old rail implementation's naming, kept
 // separate from vs-shell.js's own copy (different module scope) — same
@@ -1229,6 +1242,7 @@ function openBucket(id){
   renderDashboardSampleBanner();
   if(id==="student")return renderStudentPicker();
   if(id==="subject")return renderSubjectPicker();
+  if(id==="help"&&paidMode()){ if(typeof setRightRail==="function") setRightRail(""); $("#bucket-answer-screen").html(buildStrengthsFloorClassHtml()); return; }
   if(id==="help")return renderFilteredList("help");
   if(id==="top")return renderFilteredList("top");
   if(id==="clusters"){

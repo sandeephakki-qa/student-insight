@@ -251,7 +251,7 @@ const SmartQueryV2 = (function(){
           vars.absMovement = Math.abs(a.rankMovement);
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
         case "growth_rate_student":
-          if(a.growthRate==null) return { ok:false, text: q.unavailableMessage || "Needs at least 2 tests recorded to compute a growth rate." };
+          if(a.growthRate==null) return { ok:false, text: q.unavailableMessage || srT("smart_needs_2_tests_growth") };
           vars.growthRate = a.growthRate;
           vars.growthNote = a.growthRate>=15 ? "That's a strong upward trend." :
                              a.growthRate<=-15 ? "That's a concerning drop worth a check-in." :
@@ -270,7 +270,7 @@ const SmartQueryV2 = (function(){
                                  "Nothing alarming yet.";
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
         case "best_worst_test_student":
-          if(!a.bestTest && !a.worstTest) return { ok:false, text: q.unavailableMessage || "Needs at least 2 tests recorded to compare." };
+          if(!a.bestTest && !a.worstTest) return { ok:false, text: q.unavailableMessage || srT("smart_needs_2_tests_compare") };
           vars.bestTestName = a.bestTest ? a.bestTest.name : "—"; vars.bestTestPct = a.bestTest ? a.bestTest.pct : "—";
           vars.worstTestName = a.worstTest ? a.worstTest.name : "—"; vars.worstTestPct = a.worstTest ? a.worstTest.pct : "—";
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
@@ -280,19 +280,19 @@ const SmartQueryV2 = (function(){
         // in render-i18n.js) — zero new computation, just exposing existing
         // text through Smart Search too.
         case "home_plan_student":
-          if(!a.homePlan) return { ok:false, text: q.unavailableMessage || "No home plan generated yet." };
+          if(!a.homePlan) return { ok:false, text: q.unavailableMessage || srT("smart_no_home_plan") };
           vars.homePlan = a.homePlan;
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
         case "school_plan_student":
-          if(!a.schoolPlan) return { ok:false, text: q.unavailableMessage || "No school-side plan generated for this student." };
+          if(!a.schoolPlan) return { ok:false, text: q.unavailableMessage || srT("smart_no_school_plan") };
           vars.schoolPlan = a.schoolPlan;
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
         case "parent_message_student":
-          if(!a.parentMessage) return { ok:false, text: q.unavailableMessage || "No parent message generated yet." };
+          if(!a.parentMessage) return { ok:false, text: q.unavailableMessage || srT("smart_no_parent_message") };
           vars.parentMessage = a.parentMessage;
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
         case "trend_facts_student":
-          if(!a.trendFacts) return { ok:false, text: q.unavailableMessage || "Not enough test history yet." };
+          if(!a.trendFacts) return { ok:false, text: q.unavailableMessage || srT("smart_not_enough_history") };
           vars.trendFacts = a.trendFacts;
           return { ok:true, text: fillTemplate(q.answerTemplate, vars) };
       }

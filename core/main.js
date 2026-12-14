@@ -27,3 +27,4 @@ import './onboarding-slider.js';
 import '../ui/common/pitch-deck.js';
 import './video-modal.js';
 import '../ui/common/studinpro-ticker.js';
+import './explore-tabs.js';
